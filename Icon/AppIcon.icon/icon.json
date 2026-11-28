@@ -1,23 +1,41 @@
 {
   "fill": {
-    "automatic-gradient": "srgb:0.13000,0.44000,0.98000,1.00000"
+    "automatic-gradient": "srgb:0.22000,0.28000,0.68000,1.00000"
   },
   "groups": [
     {
       "layers": [
         {
           "glass": true,
-          "image-name": "front.svg",
-          "name": "front"
+          "image-name": "chevron.svg",
+          "name": "chevron"
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.45
       },
       "translucency": {
         "enabled": true,
-        "value": 0.4
+        "value": 0.25
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "front.svg",
+          "name": "front",
+          "opacity": 0.78
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.45
       }
     },
     {
@@ -26,7 +44,7 @@
           "glass": true,
           "image-name": "back.svg",
           "name": "back",
-          "opacity": 0.55
+          "opacity": 0.48
         }
       ],
       "shadow": {
@@ -35,7 +53,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.5
+        "value": 0.55
       }
     }
   ],
