@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import AppTestKit
 import KamiroKit
 import LogKitUI
@@ -47,7 +48,7 @@ struct KamiroApp: App {
             KamiroCommands(menu: MenuState.shared)
             // The main scene is a WindowGroup: Show Log opens the Log window, nothing else.
             StandardCommands(app: "Kamiro", repository: "matguitarist/Kamiro",
-                             updates: AppUpdates(isAvailable: Updater.shared.isAvailable) { Updater.shared.checkForUpdates() },
+                             updates: AppUpdates(isAvailable: AppUpdater.shared.isAvailable) { AppUpdater.shared.checkForUpdates() },
                              log: .window(Self.logID), logShortcut: KeyboardShortcut("j", modifiers: [.command, .option]),
                              mainWindow: nil)
         }
@@ -94,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Started from a terminal, the process is not a foreground app yet.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
-        _ = Updater.shared
+        _ = AppUpdater.shared
         // Only Convert needs to know, so it waits behind the window.
         _ = VolumeStore.shared
         Task(priority: .utility) { await ToolStore.shared.refresh() }

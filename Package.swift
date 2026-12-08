@@ -5,7 +5,8 @@ let package = Package(
     name: "Kamiro",
     platforms: [.macOS(.v26)],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.1.0"),
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
         // Runs ffmpeg, cwebp, ImageMagick, smbutil and the like, shared by my Mac apps.
@@ -25,7 +26,7 @@ let package = Package(
                                                  .product(name: "FileKit", package: "FileKit")]),
         .executableTarget(
             name: "Kamiro",
-            dependencies: ["KamiroKit", .product(name: "Sparkle", package: "Sparkle"),
+            dependencies: ["KamiroKit", .product(name: "AppShellUpdates", package: "AppShellKit"),
                            .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"),
                            .product(name: "AppTestKit", package: "AppTestKit")],
             // App code runs on the main thread unless you say otherwise.

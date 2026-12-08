@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import KamiroKit
 import Synchronization
 import SwiftUI

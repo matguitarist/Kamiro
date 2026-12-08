@@ -1,3 +1,4 @@
+import AppShellUpdates
 import AppTestKit
 import Foundation
 import LogKitUI
@@ -10,8 +11,8 @@ final class AppModel {
     var language = AppLanguage.current {
         didSet { language.apply() }
     }
-    var checksForUpdates = Updater.shared.automaticallyChecks {
-        didSet { Updater.shared.automaticallyChecks = checksForUpdates }
+    var checksForUpdates = AppUpdater.shared.automaticallyChecks {
+        didSet { AppUpdater.shared.automaticallyChecks = checksForUpdates }
     }
 
     let log: LogStore
