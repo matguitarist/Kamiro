@@ -450,6 +450,20 @@ extension SelfTest {
         let third = view?.width(ofColumn: 2) ?? 0
         check("columns size to their longest name, up to a limit", first == 360 && third >= 160 && third < first, "\(first), \(third)")
 
+        // The checks below need room for the columns, the preview's smallest width and the 80-point
+        // drag; in a narrower window the preview keeps its smallest width and the columns scroll
+        // (by design), so a window narrower than that is made wider first.
+        if let view, let window = view.window, let column = columns?.previewColumn {
+            let needed = view.frame(ofColumn: column).minX + ColumnCoordinator.previewMinWidth + 80 + 40
+            let deficit = needed - view.bounds.width
+            if deficit > 0 {
+                var frame = window.frame
+                frame.size.width += deficit
+                window.setFrame(frame, display: true)
+                await pause(0.5)
+            }
+        }
+
         // The preview fills the space after the columns: no empty strip after it.
         func previewGap() -> CGFloat {
             guard let view, let column = columns?.previewColumn else { return .infinity }

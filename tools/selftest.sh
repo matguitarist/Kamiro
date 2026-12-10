@@ -20,6 +20,9 @@ langs=($@)
 (( $#langs )) || langs=(en fr)
 for lang in $langs; do
   rm -rf ~/Library/Saved\ Application\ State/com.mathieuares.kamiro.savedState
+  # The checks measure layouts at the window's default size, not at whatever size the owner (or
+  # the last run) left the window; restoreFrame puts the real one back at the end.
+  defaults delete com.mathieuares.kamiro "$frameKey" >/dev/null 2>&1 || true
   "$here/seed-tree.sh" >/dev/null
   defaults delete com.mathieuares.kamiro.test >/dev/null 2>&1 || true
   rm -f $store ${store:r}.log ${store:r}.views.json

@@ -104,3 +104,26 @@ and macOS's share picker: `smbutil view -N` reused the session being closed and 
 Fix: ShareList tries the open session, then a new one (-f), then guest (-g) before giving up.
 Rule: anything that asks a server right after a disconnect retries on a fresh session before
 reporting the server as closed.
+
+## 2026-12-10 The self-test failed three layout checks on every run, and CI did not compile
+Three checks failed on every run, before the kit update too: "the preview column reaches the
+right edge" (gap -266), "dragging the edge between two columns…" (gap -346) and "the inspector
+takes room from the list…" (columns 408 in 360). The app's layout was right; the checks measured
+the wrong window.
+- The inspector check: the window opens from the saved frame "NSWindow Frame browser-AppWindow-1"
+  in the app's real defaults, which tools/selftest.sh did not clear (-ApplePersistenceIgnoreState
+  does not cover it). The owner's window was 821 wide, not the default 1080, so the list had 621
+  points and the columns (408) did not fit next to the inspector. selftest.sh now deletes that
+  key before each run (it already restored it afterwards).
+- The columns checks: even at 1080 the sample tree needs 360 + 160 + 160 points of folder columns
+  plus the preview's 200 minimum, 6 points more than the browser had. By design the preview then
+  keeps its minimum and the columns scroll. The check now widens the window to the room the
+  scenario needs (columns, preview minimum, the 80-point drag).
+- CI (macOS 26 SDK, Swift 6.3) could not compile NSMenuItem.preferredImageVisibility, a macOS 27
+  SDK API; #available is a run-time check and does not hide a symbol from the compiler. The
+  three uses are now inside #if compiler(>=6.4), the Swift that ships with the macOS 27 SDK.
+- The cloud-icon check waited 2 s for SwiftUI's redraw and failed once in three full runs; it now
+  waits up to 6 s.
+Rule: a self-test sets up the conditions it measures (window size, room) instead of trusting
+the machine's saved state; and code that names a newer SDK's API needs #if compiler(>=...),
+not only #available.

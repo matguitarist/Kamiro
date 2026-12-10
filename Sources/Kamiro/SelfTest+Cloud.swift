@@ -48,7 +48,7 @@ extension SelfTest {
         check("a cloud folder shows the Cloud Status column after Name", browser.columns.prefix(2) == [.name, .cloud])
         // The list redraws the column on SwiftUI's next update.
         var cell: NSTableCellView?
-        for _ in 0..<40 {
+        for _ in 0..<120 {
             let column = browser.details?.table?.column(withIdentifier: ListColumn.cloud.identifier) ?? -1
             let row = browser.details?.rowOf[scan] ?? -1
             cell = column >= 0 && row >= 0
