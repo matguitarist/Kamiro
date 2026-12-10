@@ -219,7 +219,7 @@ enum Snapshot {
 
     static func runIfRequested(app: AppModel, browser: BrowserModel, openSettings: OpenSettingsAction, openWindow: OpenWindowAction) {
         // Snapshots never run against the real settings.
-        guard let run = SnapshotRun.requested(layout: { GridProbes.shared.write(to: $0.path, window: $1) }) else { return }
+        guard let run = SnapshotRun.requested(layoutData: { GridProbes.shared.layoutData(window: $0) }) else { return }
         Task {
             await run.start()
             let main = WindowShot.mainWindow()
@@ -271,16 +271,17 @@ enum Snapshot {
     private static func captureHeaderMenu(of browser: BrowserModel, run: SnapshotRun, look: Appearance, window: NSWindow?) {
         guard let window else {
             print("SNAPSHOT no window")
+            run.record(.noWindow)
             return
         }
         let url = run.url(Page.columnsMenu.rawValue, look)
         guard let table = browser.details?.table, let header = table.headerView, let menu = header.menu else {
-            WindowShot.captureNow(window, to: url, area: .automatic, layout: run.layout)
+            run.record(WindowShot.captureNow(window, to: url, area: .automatic, layoutData: run.layoutData))
             return
         }
         let timer = Timer(timeInterval: 0.8, repeats: false) { _ in
             MainActor.assumeIsolated {
-                WindowShot.captureNow(window, to: url, area: .screen, layout: run.layout)
+                run.record(WindowShot.captureNow(window, to: url, area: .screen, layoutData: run.layoutData))
                 browser.details?.table?.headerView?.menu?.cancelTracking()
             }
         }

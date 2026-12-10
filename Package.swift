@@ -6,17 +6,17 @@ let package = Package(
     platforms: [.macOS(.v26)],
     dependencies: [
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
-        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.4.0"),
         // The Log page's viewer, shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.7.0"),
         // Runs ffmpeg, cwebp, ImageMagick, smbutil and the like, shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.2.1"),
+        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.3.0"),
         // Compress and Extract: zips checked for Zip Slip and made beside their target.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Folder sizes and cloned copies.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
         // The self-test's and snapshots' plumbing: the /tmp guard, PASS and FAIL lines, captures.
-        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
     ],
     targets: [
         // File logic with no SwiftUI (paths, names, transfers), so tests run without the app.
