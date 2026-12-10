@@ -10,12 +10,15 @@ extension NSMenu {
     /// menu keeps its symbols, like the Finder's. Submenus too.
     @discardableResult
     func showingImages() -> NSMenu {
+        // The macOS 27 SDK ships with Swift 6.4; CI's macOS 26 SDK (Swift 6.3) has no such API.
+        #if compiler(>=6.4)
         if #available(macOS 27, *) {
             for item in items {
                 if item.image != nil { item.preferredImageVisibility = .visible }
                 item.submenu?.showingImages()
             }
         }
+        #endif
         return self
     }
 }

@@ -110,20 +110,24 @@ extension SelfTest {
         check("groups are separated once, never at the ends", wellGrouped)
         check("every line has an icon",
               menus.allSatisfy { $0.items.filter { !$0.isSeparatorItem }.allSatisfy { $0.image != nil } })
+        #if compiler(>=6.4)  // the macOS 27 SDK; CI's macOS 26 SDK lacks preferredImageVisibility
         if #available(macOS 27, *) {
             func shown(_ menu: NSMenu) -> Bool {
                 menu.items.allSatisfy { ($0.image == nil || $0.preferredImageVisibility == .visible) && ($0.submenu.map(shown) ?? true) }
             }
             check("…and macOS 27 shows them, submenus included", menus.allSatisfy(shown))
         }
+        #endif
         // The toolbar's New menu is AppKit's too, so its icons show like the right-click menu's.
         let newMenu = browser.newItemsMenu()
         let newLines = newMenu.items.filter { !$0.isSeparatorItem && !$0.isSectionHeader }
         check("the toolbar's New menu lists New Folder, every file type and From Clipboard, each with an icon",
               newLines.count == FileTemplate.all.count + 2 && newLines.allSatisfy { $0.image != nil })
+        #if compiler(>=6.4)
         if #available(macOS 27, *) {
             check("…and macOS 27 shows them", newLines.allSatisfy { $0.preferredImageVisibility == .visible })
         }
+        #endif
         // Ctrl-scroll and the status bar's slider set the details view's row size.
         if let details = browser.details, let table = details.table,
            let row = (0..<details.rows.count).first(where: { details.item(at: $0) != nil }) {
