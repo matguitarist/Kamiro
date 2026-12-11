@@ -60,6 +60,11 @@ struct ContentView: View {
         } message: {
             Text("If you make this change, the file may open in a different app.")
         }
+        .alert(browser.pendingSymlinkError?.title ?? "", isPresented: symlinkErrorShown) {
+            Button("OK", role: .cancel) { browser.pendingSymlinkError = nil }
+        } message: {
+            if let message = browser.pendingSymlinkError?.message { Text(verbatim: message) }
+        }
         .onAppear {
             browser.openWindow = { url, asTab in Tabs.open(url, besides: asTab ? Tabs.front : nil, with: openWindow) }
             browser.openProperties = { url in openWindow(id: KamiroApp.propertiesID, value: url) }
@@ -96,6 +101,10 @@ extension ContentView {
 
     private var extensionShown: Binding<Bool> {
         Binding { browser.pendingExtension != nil } set: { _ in }
+    }
+
+    private var symlinkErrorShown: Binding<Bool> {
+        Binding { browser.pendingSymlinkError != nil } set: { if !$0 { browser.pendingSymlinkError = nil } }
     }
 
     private var deleteTitle: String {

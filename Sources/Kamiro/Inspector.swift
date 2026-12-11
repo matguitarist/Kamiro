@@ -155,6 +155,10 @@ enum InspectorFacts {
         if !tags.isEmpty { rows.append(Row(label: String(localized: "Tags"), value: tags.formatted(.list(type: .and)))) }
         rows.append(Row(label: String(localized: "Where"), value: PathInput.display(item.url.deletingLastPathComponent()),
                         isPath: true))
+        if let target = item.symlinkTarget {
+            let value = item.isBrokenSymlink ? String(localized: "\(target) (missing)") : target
+            rows.append(Row(label: String(localized: "Original"), value: value, isPath: true))
+        }
         return rows
     }
 

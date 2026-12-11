@@ -46,6 +46,22 @@ struct BrowserView: View {
             } actions: {
                 Button("Open Full Disk Access…") { PrivacySettings.open() }
             }
+        case .failed(.brokenSymlink(let target)):
+            ContentUnavailableView {
+                Label("The original item for this symbolic link can’t be found.", systemImage: "questionmark.folder")
+            } description: {
+                Text(verbatim: target)
+            } actions: {
+                Button("Go to Enclosing Folder") { model.goUp() }
+            }
+        case .failed(.symlinkLoop):
+            ContentUnavailableView {
+                Label("This symbolic link points to itself in a loop.", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(verbatim: model.folder.path)
+            } actions: {
+                Button("Go to Enclosing Folder") { model.goUp() }
+            }
         case .failed(.missing), .failed(.notFolder):
             ContentUnavailableView {
                 Label("This folder isn't there anymore.", systemImage: "questionmark.folder")

@@ -107,6 +107,43 @@ extension SelfTest {
             browser.cancelEditingPath()
             check("Escape puts the crumbs back", !browser.isEditingPath && browser.pathError == nil)
 
+            // Symbolic links: relative directory symlink opens like Finder; broken & loop report errors.
+            let relDirLink = seed.appending(path: "ProjectsLink")
+            let brokenLink = seed.appending(path: "BrokenLink")
+            let loopLink = seed.appending(path: "LoopLink")
+            try? FileManager.default.removeItem(at: relDirLink)
+            try? FileManager.default.removeItem(at: brokenLink)
+            try? FileManager.default.removeItem(at: loopLink)
+            try? FileManager.default.createSymbolicLink(atPath: relDirLink.path, withDestinationPath: "Projects")
+            try? FileManager.default.createSymbolicLink(atPath: brokenLink.path, withDestinationPath: "NoSuchTarget")
+            try? FileManager.default.createSymbolicLink(atPath: loopLink.path, withDestinationPath: "LoopLink")
+            browser.refresh()
+            await browser.waitUntilLoaded()
+            let listedLink = browser.items.first { $0.name == "ProjectsLink" }
+            check("a relative directory symlink lists as a folder",
+                  listedLink?.isFolder == true && listedLink?.isSymbolicLink == true && listedLink?.symlinkTarget == "Projects")
+            browser.open([relDirLink])
+            await browser.waitUntilLoaded()
+            check("opening a relative directory symlink browses into its target",
+                  browser.folder == relDirLink && browser.state == .ready && browser.items.contains { $0.name == "Kamiro" })
+            browser.goUp()
+            await browser.waitUntilLoaded()
+            check("going up from a symlinked folder returns to its parent with the link selected",
+                  browser.folder == seed && browser.selection == [relDirLink])
+            browser.open([brokenLink])
+            check("opening a broken symlink reports the missing target",
+                  browser.pendingSymlinkError?.target == "NoSuchTarget" && browser.pendingSymlinkError?.isLoop == false)
+            browser.pendingSymlinkError = nil
+            browser.open([loopLink])
+            check("opening a symlink loop reports the cycle",
+                  browser.pendingSymlinkError?.isLoop == true)
+            browser.pendingSymlinkError = nil
+            try? FileManager.default.removeItem(at: relDirLink)
+            try? FileManager.default.removeItem(at: brokenLink)
+            try? FileManager.default.removeItem(at: loopLink)
+            browser.refresh()
+            await browser.waitUntilLoaded()
+
             // S-006: Return follows the setting.
             Prefs.defaults.set(false, forKey: Prefs.returnOpensItems)
             browser.selection = [seed.appending(path: "Projects")]

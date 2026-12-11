@@ -8,6 +8,22 @@ enum LoadState: Equatable {
     case failed(FolderError)
 }
 
+struct SymlinkAlert: Equatable {
+    let name: String
+    let target: String
+    let isLoop: Bool
+
+    var title: String {
+        isLoop
+            ? String(localized: "“\(name)” can’t be opened because it points to itself in a loop.")
+            : String(localized: "“\(name)” can’t be opened because the original item can’t be found.")
+    }
+
+    var message: String {
+        String(localized: "Target: \(target)")
+    }
+}
+
 /// One window's folder: where it is, what's in it, what's selected, and the address bar.
 @Observable
 final class BrowserModel {
@@ -112,6 +128,8 @@ final class BrowserModel {
     /// Items waiting for "Delete Immediately?".
     var pendingDelete: [URL]?
     var pendingExtension: ExtensionQuestion?
+    /// Shown when opening a broken symbolic link or symlink loop.
+    var pendingSymlinkError: SymlinkAlert?
     /// The list, for the self-test (spring-loaded folders, rename).
     @ObservationIgnored weak var details: DetailsCoordinator?
     @ObservationIgnored weak var grid: GridCoordinator?
@@ -316,7 +334,22 @@ final class BrowserModel {
         } else {
             folders.forEach { openWindow?($0.url, newTab) }
         }
-        for file in files { NSWorkspace.shared.open(file.url) }
+        for file in files {
+            if file.isSymbolicLink, let resolution = Symlink.resolve(file.url) {
+                switch resolution {
+                case .target(let resolved, _):
+                    NSWorkspace.shared.open(resolved)
+                case .broken(let raw):
+                    pendingSymlinkError = SymlinkAlert(name: file.name, target: raw, isLoop: false)
+                    NSSound.beep()
+                case .loop(let raw):
+                    pendingSymlinkError = SymlinkAlert(name: file.name, target: raw, isLoop: true)
+                    NSSound.beep()
+                }
+            } else {
+                NSWorkspace.shared.open(file.url)
+            }
+        }
     }
 
     /// Return renames, like the Finder; with Settings › General › "Return opens items" on, it opens.
@@ -357,6 +390,30 @@ final class BrowserModel {
             return
         }
         guard let url = PathInput.resolve(pathText, relativeTo: folder) else { cancelEditingPath(); return }
+        if let resolution = Symlink.resolve(url) {
+            switch resolution {
+            case .broken:
+                pathError = String(localized: "This symbolic link’s target doesn’t exist.")
+                shakeToken += 1
+                return
+            case .loop:
+                pathError = String(localized: "This symbolic link points to itself in a loop.")
+                shakeToken += 1
+                return
+            case .target(let resolved, _):
+                isEditingPath = false
+                pathError = nil
+                var isDirectory: ObjCBool = false
+                let exists = FileManager.default.fileExists(atPath: resolved.path, isDirectory: &isDirectory)
+                if exists, isDirectory.boolValue, !NSWorkspace.shared.isFilePackage(atPath: resolved.path) {
+                    go(to: url)
+                } else {
+                    go(to: url.deletingLastPathComponent(), select: [url])
+                }
+                focusList()
+                return
+            }
+        }
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
             pathError = String(localized: "No folder at this path.")
@@ -433,7 +490,7 @@ final class BrowserModel {
                 if !isServerPage {
                     let hasFullAccess = FullDiskAccessStore.shared.isGranted
                     let toMeasure = list.filter {
-                        ($0.isFolder || $0.isPackage)
+                        ($0.isFolder || $0.isPackage) && !$0.isSymbolicLink
                             && folderSizes[$0.url] == nil
                             && (hasFullAccess || !FullDiskAccess.isProtectedFolder($0.url))
                     }.map(\.url)

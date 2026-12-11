@@ -1,5 +1,11 @@
 # Kamiro fix log
 
+## 2026-12-11 Relative directory symlinks wouldn’t open
+Symptom: Opening a valid relative directory symlink (`WoW -> wow-data`) showed “This folder isn’t there anymore.” instead of listing the target folder, and opening a broken symlink or symlink loop failed silently.
+Cause: `FileManager.default.contentsOfDirectory(at:)` does not follow a trailing symbolic link on macOS and fails with `ENOTDIR` (mapped to `FolderError.notFolder`). In addition, `IconCache` keyed file symlinks by extension alone, and `FolderSizes` / `PropertiesView` queued directory symlinks for folder-size measurement.
+Fix: Added `FileKit.Symlink.resolve(_:)` (resolving each relative target against the link’s own parent directory, detecting broken links and cycles), updated `FolderReader.list` and `DiskUsage.scan` to resolve a trailing root symlink while keeping logical child URLs, excluded symlinks from folder-size measurement and `IconCache` extension sharing, added broken/loop error states and alerts, and showed the symlink target in Inspector and Properties.
+Rule: Resolve trailing symbolic links (relative to each link’s parent directory, with cycle detection) before calling `FileManager.contentsOfDirectory(at:)`, and never follow symlinks during recursive size walks.
+
 ## 2026-11-19 The list lost the keyboard after a folder that couldn't open
 After the window showed "Kamiro can't open this folder" and went back to a readable folder,
 the list was built again and asked for the keyboard before it was in the window, so the ask

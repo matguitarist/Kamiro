@@ -49,6 +49,15 @@ struct PropertiesView: View {
                             .textSelection(.enabled)
                             .help(url.deletingLastPathComponent().path)
                     }
+                    if let target = item.symlinkTarget {
+                        LabeledContent("Original") {
+                            Text(item.isBrokenSymlink ? String(localized: "\(target) (missing)") : target)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
+                                .textSelection(.enabled)
+                                .help(target)
+                        }
+                    }
                     if let date = item.created { LabeledContent("Created", value: date.formatted(date: .long, time: .shortened)) }
                     if let date = item.modified { LabeledContent("Modified", value: date.formatted(date: .long, time: .shortened)) }
                 }
@@ -138,7 +147,7 @@ struct PropertiesView: View {
             PropertiesProbe.shown[url] = PropertiesFacts.rows(disk).map(\.value).joined(separator: ", ")
             return
         }
-        guard let item, item.size == nil else { return }
+        guard let item, item.size == nil, !item.isSymbolicLink else { return }
         measuring = true
         summary = await Self.summary(of: url)
         measuring = false

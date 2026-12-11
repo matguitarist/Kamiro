@@ -16,9 +16,16 @@ public struct OpenRequest: Equatable, Sendable {
     public init?(_ url: URL, reveal: Bool = false) {
         guard url.isFileURL else { return nil }
         let url = url.canonical
+        let target: URL
+        if let resolution = Symlink.resolve(url) {
+            guard case .target(let resolved, _) = resolution else { return nil }
+            target = resolved
+        } else {
+            target = url
+        }
         var isFolder: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder) else { return nil }
-        let isPackage = (try? url.resourceValues(forKeys: [.isPackageKey]).isPackage) ?? false
+        guard FileManager.default.fileExists(atPath: target.path, isDirectory: &isFolder) else { return nil }
+        let isPackage = (try? target.resourceValues(forKeys: [.isPackageKey]).isPackage) ?? false
         if url.path == "/" || (isFolder.boolValue && !isPackage && !reveal) {
             self.init(folder: url)
         } else {

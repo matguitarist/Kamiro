@@ -83,11 +83,21 @@ public enum DiskUsage {
     /// `progress` is called now and then from the scanning thread.
     public static func scan(_ folder: URL, keep: Int = keptFiles,
                             progress: @escaping @Sendable (Progress) -> Void = { _ in }) throws -> DiskNode {
-        guard let handle = opendir(folder.path) else { throw FolderError.denied }
+        let rootURL: URL
+        if let resolution = Symlink.resolve(folder) {
+            switch resolution {
+            case .target(let resolved, _): rootURL = resolved
+            case .broken(let raw): throw FolderError.brokenSymlink(target: raw)
+            case .loop: throw FolderError.symlinkLoop
+            }
+        } else {
+            rootURL = folder
+        }
+        guard let handle = opendir(rootURL.path) else { throw FolderError.denied }
         closedir(handle)
-        let volume = try? folder.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? NSObject
+        let volume = try? rootURL.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? NSObject
         var walker = Walker(volume: volume, keep: keep, progress: progress)
-        let root = try walker.folder(folder.canonical, name: FileManager.default.displayName(atPath: folder.path))
+        let root = try walker.folder(rootURL.canonical, name: FileManager.default.displayName(atPath: folder.path))
         progress(walker.done)
         return root
     }

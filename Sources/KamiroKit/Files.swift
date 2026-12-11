@@ -1,3 +1,4 @@
+import FileKit
 import Foundation
 import Synchronization
 import UniformTypeIdentifiers
@@ -21,6 +22,11 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     public let isFolder: Bool
     public let isPackage: Bool
     public let isHidden: Bool
+    public let isSymbolicLink: Bool
+    /// The link's stored target text (e.g. "wow-data" or "../bar"), or nil when not a symlink.
+    public let symlinkTarget: String?
+    /// True when this is a symbolic link whose target is missing or forms a loop.
+    public let isBrokenSymlink: Bool
     /// nil for folders and packages (their size is computed later, S-023).
     public let size: Int64?
     public let modified: Date?
@@ -31,20 +37,26 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     public let fileID: UInt64?
 
     public init(url: URL, name: String, isFolder: Bool, isPackage: Bool = false, isHidden: Bool = false,
+                isSymbolicLink: Bool = false, symlinkTarget: String? = nil, isBrokenSymlink: Bool = false,
                 size: Int64? = nil, modified: Date? = nil, created: Date? = nil, added: Date? = nil, fileID: UInt64? = nil) {
         self.init(canonicalURL: url.canonical, name: name, isFolder: isFolder, isPackage: isPackage, isHidden: isHidden,
+                  isSymbolicLink: isSymbolicLink, symlinkTarget: symlinkTarget, isBrokenSymlink: isBrokenSymlink,
                   size: size, modified: modified, created: created, added: added, fileID: fileID)
     }
 
     /// For a URL already in its canonical spelling: standardizing checks the disk, which is
     /// most of the time spent reading a big folder.
     init(canonicalURL url: URL, name: String, isFolder: Bool, isPackage: Bool, isHidden: Bool,
+         isSymbolicLink: Bool = false, symlinkTarget: String? = nil, isBrokenSymlink: Bool = false,
          size: Int64?, modified: Date?, created: Date?, added: Date?, fileID: UInt64?) {
         self.url = url
         self.name = name
         self.isFolder = isFolder
         self.isPackage = isPackage
         self.isHidden = isHidden
+        self.isSymbolicLink = isSymbolicLink
+        self.symlinkTarget = symlinkTarget
+        self.isBrokenSymlink = isBrokenSymlink
         self.size = size
         self.modified = modified
         self.created = created
@@ -55,9 +67,13 @@ public struct FileItem: Identifiable, Hashable, Sendable {
     /// The same item under another name (an app's folder in iCloud Drive shows the app's name).
     public func named(_ name: String) -> FileItem {
         FileItem(canonicalURL: url, name: name, isFolder: isFolder, isPackage: isPackage, isHidden: isHidden,
+                 isSymbolicLink: isSymbolicLink, symlinkTarget: symlinkTarget, isBrokenSymlink: isBrokenSymlink,
                  size: size, modified: modified, created: created, added: added, fileID: fileID)
     }
 }
+
+public typealias Symlink = FileKit.Symlink
+public typealias SymlinkResolution = FileKit.SymlinkResolution
 
 /// Why a folder can't be listed.
 public enum FolderError: Error, Equatable, Sendable {
@@ -65,6 +81,8 @@ public enum FolderError: Error, Equatable, Sendable {
     case denied
     case missing
     case notFolder
+    case brokenSymlink(target: String)
+    case symlinkLoop
     case other(String)
 
     public init(_ error: any Error) {
@@ -82,6 +100,7 @@ public enum FolderError: Error, Equatable, Sendable {
         case EACCES, EPERM: self = .denied
         case ENOENT: self = .missing
         case ENOTDIR: self = .notFolder
+        case ELOOP: self = .symlinkLoop
         default: self = .other(ns.localizedDescription)
         }
     }
@@ -96,10 +115,25 @@ public enum FolderReader {
     ]
 
     public static func list(_ folder: URL, showHidden: Bool = false) throws(FolderError) -> [FileItem] {
+        // contentsOfDirectory(at:) doesn't follow a trailing symbolic link (it throws ENOTDIR),
+        // so resolve the link first while keeping the logical folder path for the listed items.
+        let target: URL
+        if let resolution = Symlink.resolve(folder) {
+            switch resolution {
+            case .target(let resolved, _):
+                target = resolved
+            case .broken(let raw):
+                throw .brokenSymlink(target: raw)
+            case .loop:
+                throw .symlinkLoop
+            }
+        } else {
+            target = folder
+        }
         let urls: [URL]
         do {
             urls = try FileManager.default.contentsOfDirectory(
-                at: folder, includingPropertiesForKeys: Array(keys), options: showHidden ? [] : [.skipsHiddenFiles])
+                at: target, includingPropertiesForKeys: Array(keys), options: showHidden ? [] : [.skipsHiddenFiles])
         } catch {
             throw FolderError(error)
         }
@@ -116,16 +150,32 @@ public enum FolderReader {
     /// `canonical` is `url.canonical` when the caller already knows it.
     static func item(at url: URL, canonical: URL?) -> FileItem? {
         guard let values = try? url.resourceValues(forKeys: keys) else { return nil }
+        let isSymbolicLink = values.isSymbolicLink == true
+        var symlinkTarget: String?
+        var isBrokenSymlink = false
         var isDirectory = values.isDirectory ?? false
         var isPackage = values.isPackage ?? false
-        if values.isSymbolicLink == true,
-           let target = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]) {
-            isDirectory = target.isDirectory ?? false
-            isPackage = target.isPackage ?? false
+        if isSymbolicLink {
+            switch Symlink.resolve(url) {
+            case .target(let target, let rawTarget):
+                symlinkTarget = rawTarget
+                if let targetValues = try? target.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]) {
+                    isDirectory = targetValues.isDirectory ?? false
+                    isPackage = targetValues.isPackage ?? false
+                }
+            case .broken(let rawTarget), .loop(let rawTarget):
+                symlinkTarget = rawTarget
+                isBrokenSymlink = true
+                isDirectory = false
+                isPackage = false
+            case nil:
+                break
+            }
         }
         return FileItem(canonicalURL: canonical ?? url.canonical, name: values.name ?? url.lastPathComponent,
                         isFolder: isDirectory && !isPackage, isPackage: isPackage,
                         isHidden: values.isHidden ?? false,
+                        isSymbolicLink: isSymbolicLink, symlinkTarget: symlinkTarget, isBrokenSymlink: isBrokenSymlink,
                         size: isDirectory ? nil : values.fileSize.map(Int64.init),
                         modified: values.contentModificationDate, created: values.creationDate,
                         added: values.addedToDirectoryDate, fileID: values.fileIdentifier)
@@ -140,18 +190,21 @@ public final class KindCache: Sendable {
     public init() {}
 
     public func kind(of item: FileItem) -> String {
+        if item.isBrokenSymlink { return Self.symbolicLink }
         if item.isFolder { return Self.folder }
         let ext = item.url.pathExtension.lowercased()
         let key = (item.isPackage ? "package:" : "") + ext
         if let hit = cache.withLock({ $0[key] }) { return hit }
         let type = ext.isEmpty ? nil : UTType(filenameExtension: ext, conformingTo: item.isPackage ? .package : .data)
-        let name = Self.capitalized(type?.localizedDescription ?? (ext.isEmpty ? Self.document : ext.uppercased()))
+        let fallback = ext.isEmpty ? (item.isSymbolicLink ? Self.symbolicLink : Self.document) : ext.uppercased()
+        let name = Self.capitalized(type?.localizedDescription ?? fallback)
         cache.withLock { $0[key] = name }
         return name
     }
 
     static let folder = capitalized(UTType.folder.localizedDescription ?? "Folder")
     static let document = UTType.content.localizedDescription ?? "Document"
+    static let symbolicLink = capitalized(UTType.symbolicLink.localizedDescription ?? "Symbolic Link")
 
     /// Some languages' kinds start in lowercase ("dossier"); the Finder shows "Dossier".
     static func capitalized(_ text: String) -> String {

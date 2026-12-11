@@ -13,8 +13,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.3.0"),
         // Compress and Extract: zips checked for Zip Slip and made beside their target.
         .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
-        // Folder sizes and cloned copies.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
+        // Folder sizes, cloned copies, and symlink resolution.
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // The self-test's and snapshots' plumbing: the /tmp guard, PASS and FAIL lines, captures.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
     ],

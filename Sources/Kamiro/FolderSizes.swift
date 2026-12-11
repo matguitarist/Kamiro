@@ -103,7 +103,7 @@ final class FolderSizes {
     private func changed(_ paths: [String]) {
         guard let watcher else { return }
         let names = Set(paths.compactMap(watcher.child(holding:)))
-        let changed = items().filter { ($0.isFolder || $0.isPackage) && names.contains($0.name) }.map(\.url)
+        let changed = items().filter { ($0.isFolder || $0.isPackage) && !$0.isSymbolicLink && names.contains($0.name) }.map(\.url)
         for url in changed where !waitingSet.contains(url) && rechecks[url] == nil {
             // Being measured, or measured a moment ago: measure it again after a pause.
             let wait: Duration

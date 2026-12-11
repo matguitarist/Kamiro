@@ -633,7 +633,7 @@ final class IconCache {
 
     func icon(for item: FileItem, size: CGFloat = 16) -> NSImage {
         let ext = item.url.pathExtension.lowercased()
-        let key = ((item.isFolder || item.isPackage || ext.isEmpty ? item.url.path : "ext:" + ext) + "@\(Int(size))") as NSString
+        let key = ((item.isFolder || item.isPackage || item.isSymbolicLink || ext.isEmpty ? item.url.path : "ext:" + ext) + "@\(Int(size))") as NSString
         if let hit = cache.object(forKey: key) { return hit }
         // A server's share that isn't mounted yet has no file to ask: it shows as a folder.
         let image = item.url.isFileURL ? NSWorkspace.shared.icon(forFile: item.url.path) : NSWorkspace.shared.icon(for: .folder)

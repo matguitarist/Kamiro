@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ (missing)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (introuvable)"
+          }
+        }
+      }
+    },
     "%@ Help": {
       "localizations": {
         "fr": {
@@ -2941,6 +2951,16 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off, Return renames, like the Finder. On, Return opens, like Windows, and F2 renames.": {
       "localizations": {
         "fr": {
@@ -3137,6 +3157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Orange"
+          }
+        }
+      }
+    },
+    "Original": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
           }
         }
       }
@@ -4031,6 +4061,16 @@
         }
       }
     },
+    "Target: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cible : %@"
+          }
+        }
+      }
+    },
     "Terminal": {
       "localizations": {
         "fr": {
@@ -4087,6 +4127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La nouvelle langue s’applique après un redémarrage."
+          }
+        }
+      }
+    },
+    "The original item for this symbolic link can’t be found.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’élément original de ce lien symbolique est introuvable."
           }
         }
       }
@@ -4157,6 +4207,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce nom est trop long."
+          }
+        }
+      }
+    },
+    "This symbolic link points to itself in a loop.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien symbolique pointe vers lui-même en boucle."
+          }
+        }
+      }
+    },
+    "This symbolic link’s target doesn’t exist.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cible de ce lien symbolique n’existe pas."
           }
         }
       }
@@ -4578,6 +4648,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ »"
+          }
+        }
+      }
+    },
+    "“%@” can’t be opened because it points to itself in a loop.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir « %@ », car ce lien symbolique pointe vers lui-même en boucle."
+          }
+        }
+      }
+    },
+    "“%@” can’t be opened because the original item can’t be found.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir « %@ », car l’élément original est introuvable."
           }
         }
       }
