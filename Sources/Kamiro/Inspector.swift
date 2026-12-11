@@ -5,6 +5,7 @@ import SwiftUI
 /// selection's details. Nothing selected shows the folder itself.
 struct InspectorView: View {
     let model: BrowserModel
+    @State private var folderItem: FileItem?
 
     var body: some View {
         ScrollView {
@@ -13,14 +14,20 @@ struct InspectorView: View {
                 .frame(maxWidth: .infinity, alignment: .top)
         }
         .scrollIndicators(.automatic)
+        .task(id: model.folder) {
+            let url = model.folder
+            folderItem = url.isFileURL
+                ? await Task.detached(priority: .userInitiated) { FolderReader.item(at: url) }.value
+                : nil
+        }
     }
 
     @ViewBuilder
     private var content: some View {
-        let chosen = model.items.filter { model.selection.contains($0.url) }
+        let chosen = model.selectedItems
         if chosen.count > 1 {
             SeveralItems(count: chosen.count, bytes: model.counts.selectedBytes)
-        } else if let item = chosen.first ?? FolderReader.item(at: model.folder) {
+        } else if let item = chosen.first ?? folderItem {
             OneItem(item: item, size: item.size ?? model.folderSizes[item.url])
                 .id(item.url)
         }
@@ -32,6 +39,7 @@ private struct OneItem: View {
     let item: FileItem
     let size: Int64?
     @State private var media = MediaFacts()
+    @State private var tags: [String] = []
     @State private var cloud: CloudStatus?
 
     var body: some View {
@@ -56,7 +64,7 @@ private struct OneItem: View {
                 Text("Information")
                     .font(.subheadline.weight(.semibold))
                 Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.sm, verticalSpacing: Space.xs) {
-                    ForEach(InspectorFacts.rows(item: item, size: size, media: media, tags: ItemFacts.tags(of: item.url),
+                    ForEach(InspectorFacts.rows(item: item, size: size, media: media, tags: tags,
                                                 cloud: cloud)) { row in
                         GridRow {
                             Text(row.label)
@@ -76,13 +84,19 @@ private struct OneItem: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .task(id: item.url) {
-            media = await ItemFacts.media(of: item.url)
-            cloud = await Self.cloudStatus(of: item.url)
+            let url = item.url
+            async let loadedMedia = ItemFacts.media(of: url)
+            async let loadedTags = Self.tags(of: url)
+            async let loadedCloud = Self.cloudStatus(of: url)
+            (media, tags, cloud) = await (loadedMedia, loadedTags, loadedCloud)
             InspectorProbe.shown = [item.name] + InspectorFacts.rows(item: item, size: size, media: media,
-                                                                     tags: ItemFacts.tags(of: item.url), cloud: cloud).map(\.label)
+                                                                     tags: tags, cloud: cloud).map(\.label)
         }
         .onDisappear { InspectorProbe.shown = [] }
     }
+
+    @concurrent
+    nonisolated private static func tags(of url: URL) async -> [String] { ItemFacts.tags(of: url) }
 
     @concurrent
     nonisolated private static func cloudStatus(of url: URL) async -> CloudStatus? { CloudStatus.read(url) }

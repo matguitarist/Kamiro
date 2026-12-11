@@ -149,3 +149,28 @@ private func file(_ name: String, size: Int64? = 0, folder: Bool = false) -> Fil
     #expect(got)
     _ = watcher
 }
+
+@Test func fullDiskAccessIdentifiesProtectedFoldersAndProbes() throws {
+    let home = URL(filePath: "/Users/someone")
+    #expect(FullDiskAccess.settingsURL.absoluteString == "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+    #expect(FullDiskAccess.isProtectedFolder(home.appending(path: "Desktop"), home: home))
+    #expect(FullDiskAccess.isProtectedFolder(home.appending(path: "Documents/Taxes"), home: home))
+    #expect(FullDiskAccess.isProtectedFolder(home.appending(path: "Downloads"), home: home))
+    #expect(FullDiskAccess.isProtectedFolder(URL(filePath: "/Volumes/Backup"), home: home))
+    #expect(!FullDiskAccess.isProtectedFolder(home.appending(path: "Projects"), home: home))
+    #expect(!FullDiskAccess.isProtectedFolder(URL(filePath: "/tmp/Kamiro-seed"), home: home))
+    #expect(!FullDiskAccess.isProtectedFolder(VirtualPlace.home.url, home: home))
+
+    // Readable probe file reports granted; missing/unreadable reports denied.
+    let dir = try scratch()
+    let readable = dir.appending(path: "probe.db")
+    try Data([1, 2, 3]).write(to: readable)
+    #expect(FullDiskAccess.isGranted(probePaths: [readable.path]))
+    #expect(!FullDiskAccess.isGranted(probePaths: [dir.appending(path: "missing.db").path]))
+}
+
+@Test func extensionAndSizeSortMatchExpectedOrder() {
+    let items = [file("b.txt", size: 20), file("a.pdf", size: 100), file("c.md", size: 5)]
+    #expect(ItemOrder(key: .ext, ascending: true).sorted(items).map(\.name) == ["c.md", "a.pdf", "b.txt"])
+    #expect(ItemOrder(key: .size, ascending: true).sorted(items).map(\.name) == ["c.md", "b.txt", "a.pdf"])
+}

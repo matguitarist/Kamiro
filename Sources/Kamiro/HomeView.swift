@@ -60,17 +60,9 @@ struct HomeView: View {
             .gridArea("home")
         }
         .volumeRenameAlert($renaming)
-        .task(id: model.itemsVersion) { await load() }
-        .onChange(of: showRecentFiles) { Task { await load() } }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in
-            Task { await load() }
-        }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in
-            Task { await load() }
-        }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didRenameVolumeNotification)) { _ in
-            Task { await load() }
-        }
+        .task(id: model.itemsVersion) { await loadRecents() }
+        .task(id: VolumeStore.shared.volumes) { await loadVolumes() }
+        .onChange(of: showRecentFiles) { Task { await loadRecents() } }
     }
 
     private func section(_ title: LocalizedStringKey, probe: String, @ViewBuilder content: () -> some View) -> some View {
@@ -82,19 +74,23 @@ struct HomeView: View {
         }
     }
 
-    private func load() async {
+    private func loadRecents() async {
         // Test runs look in the sample tree, which Spotlight doesn't index.
         let root = Store.isOverridden ? Store.seedFolder : nil
         let wanted = showRecentFiles
-        async let files = Task.detached(priority: .utility) {
+        recents = await Task.detached(priority: .utility) {
             // Turned off in Settings: don't ask Spotlight at all.
             guard wanted else { return [URL]() }
             return root.map { RecentFiles.walk(in: $0, limit: 10) } ?? RecentFiles.spotlight(limit: 10)
         }.value
-        async let spaces = Task.detached(priority: .utility) {
-            Volumes.mounted().map { VolumeSpace(volume: $0, space: Volumes.space(at: $0.url)) }
+    }
+
+    private func loadVolumes() async {
+        let mounted = VolumeStore.shared.volumes
+        volumes = await Task.detached(priority: .utility) {
+            let list = mounted.isEmpty ? Volumes.mounted() : mounted
+            return list.map { VolumeSpace(volume: $0, space: Volumes.space(at: $0.url)) }
         }.value
-        (recents, volumes) = await (files, spaces)
     }
 }
 
@@ -129,7 +125,7 @@ private struct HomeTile: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Space.md) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                Image(nsImage: IconCache.shared.icon(forPath: url.path, size: 32))
                     .resizable()
                     .frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: Space.xs) {
@@ -171,7 +167,7 @@ private struct RecentRow: View {
     var body: some View {
         Button { NSWorkspace.shared.open(url) } label: {
             HStack(spacing: Space.md) {
-                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                Image(nsImage: IconCache.shared.icon(forPath: url.path, size: 20))
                     .resizable()
                     .frame(width: 20, height: 20)
                 Text(url.lastPathComponent)

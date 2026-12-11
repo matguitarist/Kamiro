@@ -14,6 +14,8 @@ final class BrowserModel {
     private(set) var history: History
     /// What the list shows: the folder's items, narrowed by the filter (S-028).
     private(set) var items: [FileItem] = []
+    /// O(1) lookup by URL for `selectedItems` and `counts`, rebuilt only when `items` changes.
+    @ObservationIgnored private var itemsByURL: [URL: FileItem] = [:]
     /// Everything in the folder, before the filter.
     @ObservationIgnored private var allItems: [FileItem] = []
     /// The folder a search started from, for the scope bar's second choice (S-029).
@@ -121,6 +123,7 @@ final class BrowserModel {
     @ObservationIgnored private var started = false
     @ObservationIgnored nonisolated(unsafe) private var hiddenWatch: (any NSObjectProtocol)?
     @ObservationIgnored nonisolated(unsafe) private var foldersFirstWatch: (any NSObjectProtocol)?
+    @ObservationIgnored nonisolated(unsafe) private var accessWatch: (any NSObjectProtocol)?
     /// Opens a folder in a new window, or a new tab of this one when true (set by the window's view).
     @ObservationIgnored var openWindow: ((URL, Bool) -> Void)?
     /// What the window shows selected when it opens (a file another app sent).
@@ -149,6 +152,10 @@ final class BrowserModel {
                 self.restoring = false
             }
         }
+        // Refresh open windows once Full Disk Access is granted so denied folders open and sizes measure.
+        accessWatch = NotificationCenter.default.addObserver(forName: FullDiskAccessStore.grantedNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
     }
 
     static let foldersFirstChanged = Notification.Name("KamiroFoldersFirstChanged")
@@ -156,11 +163,16 @@ final class BrowserModel {
     deinit {
         if let hiddenWatch { NotificationCenter.default.removeObserver(hiddenWatch) }
         if let foldersFirstWatch { NotificationCenter.default.removeObserver(foldersFirstWatch) }
+        if let accessWatch { NotificationCenter.default.removeObserver(accessWatch) }
     }
 
     var folder: URL { history.current }
     var title: String { Self.name(of: folder) }
-    var selectedItems: [FileItem] { items.filter { selection.contains($0.url) } }
+    var selectedItems: [FileItem] {
+        if selection.isEmpty { return [] }
+        if selection.count == 1, let only = selection.first { return itemsByURL[only].map { [$0] } ?? [] }
+        return items.filter { selection.contains($0.url) }
+    }
     /// What Pin to Sidebar pins: the selected folders, or this folder when nothing is selected (S-032).
     var pinTargets: [URL] {
         let targets = selection.isEmpty ? (isVirtual || state != .ready ? [] : [folder]) : selectedItems.filter(\.isFolder).map(\.url)
@@ -172,7 +184,10 @@ final class BrowserModel {
     }
     var canGoUp: Bool { folder.isFileURL && Location(folder).parent != nil }
     var isFailed: Bool { if case .failed = state { true } else { false } }
-    var counts: StatusCounts { StatusCounts(items: items, selection: selection, available: available, sizes: folderSizes) }
+    var counts: StatusCounts {
+        let chosen = selection.compactMap { itemsByURL[$0] }
+        return StatusCounts(itemCount: items.count, chosen: chosen, available: available, sizes: folderSizes)
+    }
     /// Folder sizes are being measured.
     var isMeasuring: Bool { sizes.isMeasuring }
 
@@ -369,6 +384,7 @@ final class BrowserModel {
         let keep = select ?? selection
         let keepIDs = select == nil ? Set(selectedItems.compactMap(\.fileID)) : []
         if select != nil, clear {
+            renameTarget = nil
             setItems([])
             // A search keeps its words in the field; a folder starts unfiltered.
             let words = VirtualPlace(folder).flatMap { if case .search(let search) = $0 { search.text } else { nil } } ?? ""
@@ -412,8 +428,16 @@ final class BrowserModel {
                 selection = kept
                 if select != nil { revealToken += 1 }
                 // A server page's shares are whole disks across the network: never walked for a size.
+                // Without Full Disk Access, skip TCC-protected folders (Desktop, Documents, Downloads,
+                // mounted drives) in background sizing so opening ~ doesn't trigger per-folder prompts.
                 if !isServerPage {
-                    sizes.measure(list.filter { ($0.isFolder || $0.isPackage) && folderSizes[$0.url] == nil }.map(\.url))
+                    let hasFullAccess = FullDiskAccessStore.shared.isGranted
+                    let toMeasure = list.filter {
+                        ($0.isFolder || $0.isPackage)
+                            && folderSizes[$0.url] == nil
+                            && (hasFullAccess || !FullDiskAccess.isProtectedFolder($0.url))
+                    }.map(\.url)
+                    sizes.measure(toMeasure)
                 } else if select != nil {
                     connectAllShares()
                 }
@@ -482,15 +506,18 @@ final class BrowserModel {
     private func setItems(_ list: [FileItem]) {
         allItems = list
         items = NameFilter.apply(list, filterText)
+        itemsByURL = Dictionary(items.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
         itemsVersion += 1
     }
 
     /// The filter changed: show the matching items, and keep only the selection still shown.
     private func showFiltered() {
         items = NameFilter.apply(allItems, filterText)
+        itemsByURL = Dictionary(items.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
         itemsVersion += 1
-        let shown = Set(items.map(\.url))
-        if !selection.isSubset(of: shown) { selection = selection.intersection(shown) }
+        if !selection.allSatisfy({ itemsByURL[$0] != nil }) {
+            selection = selection.filter { itemsByURL[$0] != nil }
+        }
         publish()
     }
 
@@ -587,6 +614,8 @@ enum Prefs {
     /// What the right-click menu leaves out, by MenuEntry and FileTemplate names (S-047).
     static let hiddenMenuEntries = "hiddenMenuEntries"
     static let hiddenTemplates = "hiddenTemplates"
+    /// True once the user dismisses the one-time Full Disk Access banner.
+    static let fullDiskAccessBannerDismissed = "fullDiskAccessBannerDismissed"
     static let defaults: UserDefaults = Store.isOverridden
         ? UserDefaults(suiteName: "com.mathieuares.kamiro.test") ?? .standard : .standard
 }

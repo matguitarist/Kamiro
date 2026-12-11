@@ -53,7 +53,13 @@ struct DiskUsageView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .denied:
-            ContentUnavailableView("Kamiro can’t read this folder.", systemImage: "lock")
+            ContentUnavailableView {
+                Label("Kamiro can’t read this folder.", systemImage: "lock")
+            } description: {
+                Text("Allow Full Disk Access in Privacy & Security so Kamiro can open all your folders without asking for each one.")
+            } actions: {
+                Button("Open Full Disk Access…") { PrivacySettings.open() }
+            }
         case .stopped:
             ContentUnavailableView {
                 Label("Stopped", systemImage: "stop.circle")

@@ -169,15 +169,29 @@ final class DetailsCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
 
     func url(at row: Int) -> URL? { item(at: row)?.url }
 
+    /// Rows currently visible in the scroll viewport, so size/cloud/cut updates only redraw what is on screen.
+    private var visibleRowIndexes: IndexSet {
+        guard let table, !rows.isEmpty else { return IndexSet() }
+        let range = table.rows(in: table.visibleRect)
+        guard range.location >= 0, range.length > 0 else { return IndexSet() }
+        let upper = min(rows.count, range.location + range.length)
+        guard range.location < upper else { return IndexSet() }
+        return IndexSet(integersIn: range.location..<upper)
+    }
+
     func update() {
         guard let table else { return }
-        // A reload would end the rename; it waits until the name is saved. Sending the
-        // keyboard back to the list saves it, like a click elsewhere.
-        if renaming != nil {
-            guard focus != model.focusToken else { return }
-            table.window?.makeFirstResponder(table)
-            if renaming != nil { endRename() }
-            return
+        // A reload would end the rename; it waits until the name is saved. Navigating to another
+        // folder or sending the keyboard back to the list ends the rename.
+        if let active = renaming {
+            if active.deletingLastPathComponent().canonical != model.folder {
+                endRename()
+            } else {
+                guard focus != model.focusToken else { return }
+                table.window?.makeFirstResponder(table)
+                if renaming != nil { endRename() }
+                return
+            }
         }
         applying = true
         defer { applying = false }
@@ -208,21 +222,26 @@ final class DetailsCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
         if cloudVersion != model.cloudVersion {
             cloudVersion = model.cloudVersion
             let column = table.column(withIdentifier: ListColumn.cloud.identifier)
-            if column >= 0, !table.tableColumns[column].isHidden {
-                table.reloadData(forRowIndexes: IndexSet(integersIn: 0..<rows.count), columnIndexes: [column])
+            let visible = visibleRowIndexes
+            if column >= 0, !table.tableColumns[column].isHidden, !visible.isEmpty {
+                table.reloadData(forRowIndexes: visible, columnIndexes: [column])
             }
         }
         if sizesVersion != model.sizesVersion {
             sizesVersion = model.sizesVersion
             let column = table.column(withIdentifier: ListColumn.size.identifier)
-            if column >= 0 {
-                table.reloadData(forRowIndexes: IndexSet(integersIn: 0..<rows.count), columnIndexes: [column])
+            let visible = visibleRowIndexes
+            if column >= 0, !visible.isEmpty {
+                table.reloadData(forRowIndexes: visible, columnIndexes: [column])
             }
         }
         if cutVersion != FileClipboard.shared.version {
             cutVersion = FileClipboard.shared.version
-            table.reloadData(forRowIndexes: IndexSet(integersIn: 0..<rows.count),
-                             columnIndexes: IndexSet(integersIn: 0..<table.numberOfColumns))
+            let visible = visibleRowIndexes
+            if !visible.isEmpty {
+                table.reloadData(forRowIndexes: visible,
+                                 columnIndexes: IndexSet(integersIn: 0..<table.numberOfColumns))
+            }
         }
         let wanted = IndexSet(model.selection.compactMap { rowOf[$0] })
         if wanted != table.selectedRowIndexes {
@@ -603,19 +622,32 @@ final class FileExtras {
 }
 
 /// File icons: one per extension for plain files, one per path for folders and apps
-/// (they can have their own icons).
+/// (they can have their own icons). Backed by NSCache so memory stays bounded.
 final class IconCache {
     static let shared = IconCache()
-    private var cache: [String: NSImage] = [:]
+    private let cache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 1_000
+        return cache
+    }()
 
     func icon(for item: FileItem, size: CGFloat = 16) -> NSImage {
         let ext = item.url.pathExtension.lowercased()
-        let key = (item.isFolder || item.isPackage || ext.isEmpty ? item.url.path : "ext:" + ext) + "@\(size)"
-        if let hit = cache[key] { return hit }
+        let key = ((item.isFolder || item.isPackage || ext.isEmpty ? item.url.path : "ext:" + ext) + "@\(Int(size))") as NSString
+        if let hit = cache.object(forKey: key) { return hit }
         // A server's share that isn't mounted yet has no file to ask: it shows as a folder.
         let image = item.url.isFileURL ? NSWorkspace.shared.icon(forFile: item.url.path) : NSWorkspace.shared.icon(for: .folder)
         image.size = NSSize(width: size, height: size)
-        cache[key] = image
+        cache.setObject(image, forKey: key)
+        return image
+    }
+
+    func icon(forPath path: String, size: CGFloat) -> NSImage {
+        let key = (path + "@\(Int(size))") as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        let image = NSWorkspace.shared.icon(forFile: path)
+        image.size = NSSize(width: size, height: size)
+        cache.setObject(image, forKey: key)
         return image
     }
 }

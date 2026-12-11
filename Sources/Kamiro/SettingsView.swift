@@ -87,6 +87,7 @@ struct GeneralSettings: View {
             StartPlacePicker(stored: $newWindowStart)
             Toggle("Recent Files on Home", isOn: $showRecentFiles)
         }
+        PermissionsSettings()
         Section("Keyboard") {
             Toggle(isOn: $returnOpensItems) {
                 Text("Return opens items")
@@ -193,6 +194,29 @@ struct ViewsSettings: View {
 extension SortKey {
     /// The same name as its column.
     var title: String { ListColumn(rawValue: rawValue)?.title ?? rawValue }
+}
+
+/// Settings › General › Permissions: Full Disk Access status and deep link to System Settings.
+struct PermissionsSettings: View {
+    private var access: FullDiskAccessStore { .shared }
+
+    var body: some View {
+        Section("Permissions") {
+            LabeledContent {
+                if access.isGranted {
+                    Label("Allowed", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                } else {
+                    Button("Open Settings…") { access.openSettings() }
+                }
+            } label: {
+                Text("Full Disk Access")
+                Text("Lets Kamiro open Desktop, Documents, Downloads, and drives without asking for each folder.")
+            }
+        }
+        .onAppear { access.beginWatching() }
+        .onDisappear { access.endWatching() }
+    }
 }
 
 /// Settings › General › Other Apps: the kamiro command (S-039).

@@ -58,5 +58,19 @@ extension SelfTest {
         MenuChoices().save()
         check("Show All brings everything back", titles(browser.contextMenu(onItems: true)) == before)
         browser.selection = []
+
+        // Full Disk Access store: banner appears when missing, hides on dismiss or grant.
+        let access = FullDiskAccessStore.shared
+        access.resetBanner()
+        access.testOverride = false
+        access.refresh()
+        check("Full Disk Access banner shows when not granted", !access.isGranted && access.shouldShowBanner)
+        access.dismissBanner()
+        check("dismissing the banner hides it", !access.shouldShowBanner)
+        access.resetBanner()
+        access.testOverride = true
+        access.refresh()
+        check("granting Full Disk Access hides the banner", access.isGranted && !access.shouldShowBanner)
+        access.testOverride = nil
     }
 }

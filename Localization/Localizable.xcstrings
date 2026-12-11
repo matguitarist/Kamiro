@@ -1,86 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ Help": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aide %@"
-          }
-        }
-      }
-    },
-    "%@ on GitHub": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ sur GitHub"
-          }
-        }
-      }
-    },
-    "About %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À propos de %@"
-          }
-        }
-      }
-    },
-    "Report a Problem…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Signaler un problème…"
-          }
-        }
-      }
-    },
-    "Show Log": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher le journal"
-          }
-        }
-      }
-    },
-    "What’s New in %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveautés de %@"
-          }
-        }
-      }
-    },
-    "“%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« %@ »"
-          }
-        }
-      }
-    },
-    "%@ — in %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ — dans %2$@"
-          }
-        }
-      }
-    },
     "%@ (%@ bytes)": {
       "localizations": {
         "fr": {
@@ -91,12 +11,82 @@
         }
       }
     },
+    "%@ (default)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (par défaut)"
+          }
+        }
+      }
+    },
+    "%@ Help": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide %@"
+          }
+        }
+      }
+    },
+    "%@ Properties": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propriétés de %@"
+          }
+        }
+      }
+    },
     "%@ available": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ disponibles"
+          }
+        }
+      }
+    },
+    "%@ couldn’t be made the default.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ n’a pas pu devenir l’app par défaut."
+          }
+        }
+      }
+    },
+    "%@ free of %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ libres sur %2$@"
+          }
+        }
+      }
+    },
+    "%@ in %@ items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dans %2$@ éléments"
+          }
+        }
+      }
+    },
+    "%@ items, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ éléments, %2$@"
           }
         }
       }
@@ -121,6 +111,16 @@
         }
       }
     },
+    "%@ on GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sur GitHub"
+          }
+        }
+      }
+    },
     "%@ on disk, %lld items": {
       "localizations": {
         "fr": {
@@ -141,12 +141,22 @@
         }
       }
     },
-    "%@ Properties": {
+    "%@ — in %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Propriétés de %@"
+            "value": "%1$@ — dans %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
           }
         }
       }
@@ -301,12 +311,62 @@
         }
       }
     },
+    "A name alone connects with SMB; afp://, nfs://, https:// (WebDAV) and \\\\server\\share work too.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom seul se connecte en SMB ; afp://, nfs://, https:// (WebDAV) et \\\\serveur\\partage fonctionnent aussi."
+          }
+        }
+      }
+    },
+    "About %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de %@"
+          }
+        }
+      }
+    },
+    "About %@ left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ %@ restant"
+          }
+        }
+      }
+    },
+    "About Homebrew": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de Homebrew"
+          }
+        }
+      }
+    },
     "Accent color": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Access": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès"
           }
         }
       }
@@ -331,6 +391,56 @@
         }
       }
     },
+    "All Folders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les dossiers"
+          }
+        }
+      }
+    },
+    "All Releases": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les versions"
+          }
+        }
+      }
+    },
+    "Allow Full Disk Access": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser l’accès complet au disque"
+          }
+        }
+      }
+    },
+    "Allow Full Disk Access in Privacy & Security so Kamiro can open all your folders without asking for each one.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez l’accès complet au disque dans Confidentialité et sécurité pour que Kamiro ouvre tous vos dossiers sans demander à chaque fois."
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisé"
+          }
+        }
+      }
+    },
     "Already there": {
       "localizations": {
         "fr": {
@@ -341,12 +451,42 @@
         }
       }
     },
+    "Always Open With": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours ouvrir avec"
+          }
+        }
+      }
+    },
     "An item named “%@” already exists in this location.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Un élément nommé « %@ » existe déjà à cet emplacement."
+          }
+        }
+      }
+    },
+    "Animated GIF": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GIF animé"
+          }
+        }
+      }
+    },
+    "Another kamiro command is already in %@; Kamiro leaves it alone.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre commande kamiro se trouve déjà dans %@ ; Kamiro n’y touche pas."
           }
         }
       }
@@ -377,6 +517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apparence"
+          }
+        }
+      }
+    },
+    "Apple Lossless (ALAC)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Lossless (ALAC)"
           }
         }
       }
@@ -441,6 +591,26 @@
         }
       }
     },
+    "Archive": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
+          }
+        }
+      }
+    },
+    "Archives": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archives"
+          }
+        }
+      }
+    },
     "Are you sure you want to add the extension “.%@” to the end of the name?": {
       "localizations": {
         "fr": {
@@ -471,32 +641,32 @@
         }
       }
     },
-    "as Columns": {
+    "Audio Only (M4A)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "par colonnes"
+            "value": "Audio seulement (M4A)"
           }
         }
       }
     },
-    "as Details": {
+    "Audio Only (MP3)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "par détails"
+            "value": "Audio seulement (MP3)"
           }
         }
       }
     },
-    "as Icons": {
+    "Automatic (%@)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "par icônes"
+            "value": "Automatique (%@)"
           }
         }
       }
@@ -507,6 +677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mises à jour automatiques"
+          }
+        }
+      }
+    },
+    "Available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible"
           }
         }
       }
@@ -527,6 +707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Base"
+          }
+        }
+      }
+    },
+    "Before files, sorted any way. Off, folders and files mix.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant les fichiers, quel que soit le tri. Désactivé, dossiers et fichiers se mélangent."
           }
         }
       }
@@ -561,22 +751,42 @@
         }
       }
     },
-    "Check for updates automatically": {
+    "Capacity": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher les mises à jour automatiquement"
+            "value": "Capacité"
           }
         }
       }
     },
-    "Check for Updates…": {
+    "Change All": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher des mises à jour…"
+            "value": "Tout modifier"
+          }
+        }
+      }
+    },
+    "Change All…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout modifier…"
+          }
+        }
+      }
+    },
+    "Check Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier de nouveau"
           }
         }
       }
@@ -591,12 +801,72 @@
         }
       }
     },
+    "Check for Updates…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des mises à jour…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher les mises à jour automatiquement"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir"
+          }
+        }
+      }
+    },
+    "Choose an app to open the selected items.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez une app pour ouvrir les éléments sélectionnés."
+          }
+        }
+      }
+    },
     "Clear Filter": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Effacer le filtre"
+          }
+        }
+      }
+    },
+    "Cloud": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuage"
+          }
+        }
+      }
+    },
+    "Cloud Status": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État dans le nuage"
           }
         }
       }
@@ -611,12 +881,52 @@
         }
       }
     },
+    "Code Editor": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éditeur de code"
+          }
+        }
+      }
+    },
     "Columns": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Colonnes"
+          }
+        }
+      }
+    },
+    "Columns in Details": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colonnes de la vue Détails"
+          }
+        }
+      }
+    },
+    "Command Line": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligne de commande"
+          }
+        }
+      }
+    },
+    "Command-Line Tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outils en ligne de commande"
           }
         }
       }
@@ -631,12 +941,232 @@
         }
       }
     },
-    "copy": {
+    "Compress": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "copie"
+            "value": "Compresser"
+          }
+        }
+      }
+    },
+    "Compress %lld Items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresser %lld éléments"
+          }
+        }
+      }
+    },
+    "Compress To…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresser vers…"
+          }
+        }
+      }
+    },
+    "Compress “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compresser « %@ »"
+          }
+        }
+      }
+    },
+    "Compressing %lld items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compression de %lld éléments"
+          }
+        }
+      }
+    },
+    "Compressing to “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compression vers « %@ »"
+          }
+        }
+      }
+    },
+    "Compressing “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compression de « %@ »"
+          }
+        }
+      }
+    },
+    "Conflict": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conflit"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
+        }
+      }
+    },
+    "Connect As…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter en tant que…"
+          }
+        }
+      }
+    },
+    "Connect all shares when opening a server": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter tous les partages à l’ouverture d’un serveur"
+          }
+        }
+      }
+    },
+    "Connect to Server": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter au serveur"
+          }
+        }
+      }
+    },
+    "Connect to Server…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter au serveur…"
+          }
+        }
+      }
+    },
+    "Connect to “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter à « %@ »"
+          }
+        }
+      }
+    },
+    "Connected Shares": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partages connectés"
+          }
+        }
+      }
+    },
+    "Connecting was cancelled.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été annulée."
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion…"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        }
+      }
+    },
+    "Convert": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertir"
+          }
+        }
+      }
+    },
+    "Converting “%@” to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversion de « %1$@ » en %2$@"
+          }
+        }
+      }
+    },
+    "Converts SVG, EPS and other pictures macOS can't open.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertit les images SVG, EPS et autres que macOS ne sait pas ouvrir."
+          }
+        }
+      }
+    },
+    "Converts WebM, MKV, AVI and other videos macOS can't open.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertit les vidéos WebM, MKV, AVI et autres que macOS ne sait pas ouvrir."
+          }
+        }
+      }
+    },
+    "Converts pictures to WebP.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convertit les images en WebP."
           }
         }
       }
@@ -647,6 +1177,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier"
+          }
+        }
+      }
+    },
+    "Copy Here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier ici"
+          }
+        }
+      }
+    },
+    "Copy Info": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier les infos"
+          }
+        }
+      }
+    },
+    "Copy Path": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le chemin"
+          }
+        }
+      }
+    },
+    "Copy To": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier vers"
           }
         }
       }
@@ -687,6 +1257,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Copy the line to paste in Terminal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la ligne à coller dans Terminal"
           }
         }
       }
@@ -821,16 +1401,6 @@
         }
       }
     },
-    "Delete “%@” Immediately?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer immédiatement « %@ » ?"
-          }
-        }
-      }
-    },
     "Delete %lld Items Immediately?": {
       "localizations": {
         "en": {
@@ -881,6 +1451,16 @@
         }
       }
     },
+    "Delete “%@” Immediately?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer immédiatement « %@ » ?"
+          }
+        }
+      }
+    },
     "Desktop": {
       "localizations": {
         "fr": {
@@ -907,6 +1487,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dimensions"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter"
+          }
+        }
+      }
+    },
+    "Disconnect from “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se déconnecter de « %@ »"
+          }
+        }
+      }
+    },
+    "Disk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disque"
+          }
+        }
+      }
+    },
+    "Disk Usage — %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisation du disque — %@"
+          }
+        }
+      }
+    },
+    "Disk usage map": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte de l’utilisation du disque"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
           }
         }
       }
@@ -941,6 +1581,16 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        }
+      }
+    },
     "Don’t Add": {
       "localizations": {
         "fr": {
@@ -951,12 +1601,62 @@
         }
       }
     },
-    "Done": {
+    "Double-click a folder to look inside it.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminé"
+            "value": "Double-cliquez sur un dossier pour voir ce qu’il contient."
+          }
+        }
+      }
+    },
+    "Download Now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger maintenant"
+          }
+        }
+      }
+    },
+    "Downloaded": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargé"
+          }
+        }
+      }
+    },
+    "Downloading": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement en cours"
+          }
+        }
+      }
+    },
+    "Downloads": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargements"
+          }
+        }
+      }
+    },
+    "Duplicate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dupliquer"
           }
         }
       }
@@ -981,6 +1681,26 @@
         }
       }
     },
+    "Eject": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éjecter"
+          }
+        }
+      }
+    },
+    "Eject “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éjecter « %@ »"
+          }
+        }
+      }
+    },
     "Empty File": {
       "localizations": {
         "fr": {
@@ -1001,6 +1721,16 @@
         }
       }
     },
+    "Enter a new name for “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez un nouveau nom pour « %@ »."
+          }
+        }
+      }
+    },
     "Everyone": {
       "localizations": {
         "fr": {
@@ -1017,6 +1747,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Extension"
+          }
+        }
+      }
+    },
+    "External Disk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disque externe"
+          }
+        }
+      }
+    },
+    "Extract": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extraire"
+          }
+        }
+      }
+    },
+    "Extract Here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extraire ici"
+          }
+        }
+      }
+    },
+    "Extracting “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extraction de « %@ »"
+          }
+        }
+      }
+    },
+    "File › New File and the toolbar’s New menu still list every type.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier › Nouveau fichier et le menu Nouveau de la barre d’outils proposent toujours tous les types."
+          }
+        }
+      }
+    },
+    "Files of this kind will open with %@ everywhere on this Mac, the Finder included.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers de ce type s’ouvriront avec %@ partout sur ce Mac, y compris dans le Finder."
+          }
+        }
+      }
+    },
+    "Files you open show here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers que vous ouvrez s’affichent ici."
           }
         }
       }
@@ -1061,12 +1861,62 @@
         }
       }
     },
+    "Folders on top": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers en premier"
+          }
+        }
+      }
+    },
+    "Folders you already changed keep their view. View › Use as Defaults also sets these.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dossiers déjà modifiés gardent leur présentation. Présentation › Utiliser comme valeurs par défaut règle aussi ces choix."
+          }
+        }
+      }
+    },
+    "Folders you already changed keep their view. View › Use as Defaults also sets this.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dossiers déjà modifiés gardent leur présentation. Présentation › Utiliser comme valeurs par défaut règle aussi ce choix."
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
     "Forward": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Suivant"
+          }
+        }
+      }
+    },
+    "Full Disk Access": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès complet au disque"
           }
         }
       }
@@ -1151,6 +2001,16 @@
         }
       }
     },
+    "Grant permission once to browse Desktop, Documents, Downloads, and drives without being asked for each folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accordez l’autorisation une fois pour parcourir Bureau, Documents, Téléchargements et les disques sans être sollicité pour chaque dossier."
+          }
+        }
+      }
+    },
     "Gray": {
       "localizations": {
         "fr": {
@@ -1231,12 +2091,62 @@
         }
       }
     },
+    "Hide Preview": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer l’aperçu"
+          }
+        }
+      }
+    },
     "Hide Status Bar": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Masquer la barre d’état"
+          }
+        }
+      }
+    },
+    "Hide the inspector (⌥⌘I)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer l’inspecteur (⌥⌘I)"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil"
+          }
+        }
+      }
+    },
+    "Icon": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône"
+          }
+        }
+      }
+    },
+    "Icon (ICNS)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône (ICNS)"
           }
         }
       }
@@ -1281,12 +2191,72 @@
         }
       }
     },
+    "In Terminal, kamiro . opens the folder you’re in, and kamiro and a file shows it in its folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Terminal, kamiro . ouvre le dossier où vous êtes, et kamiro suivi d’un fichier le montre dans son dossier."
+          }
+        }
+      }
+    },
     "Information": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Informations"
+          }
+        }
+      }
+    },
+    "Inspector": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inspecteur"
+          }
+        }
+      }
+    },
+    "Installs the kamiro command in %@, to open folders from Terminal.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installe la commande kamiro dans %@, pour ouvrir des dossiers depuis Terminal."
+          }
+        }
+      }
+    },
+    "Install…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer…"
+          }
+        }
+      }
+    },
+    "Internal Disk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disque interne"
+          }
+        }
+      }
+    },
+    "It may need a name and password, or it isn't answering.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il demande peut-être un nom et un mot de passe, ou il ne répond pas."
           }
         }
       }
@@ -1302,6 +2272,16 @@
       }
     },
     "Kamiro can't read this folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamiro ne peut pas lire ce dossier."
+          }
+        }
+      }
+    },
+    "Kamiro can’t read this folder.": {
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1371,6 +2351,16 @@
         }
       }
     },
+    "Laptop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portable"
+          }
+        }
+      }
+    },
     "Last 30 Days": {
       "localizations": {
         "fr": {
@@ -1387,6 +2377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "7 derniers jours"
+          }
+        }
+      }
+    },
+    "Lets Kamiro open Desktop, Documents, Downloads, and drives without asking for each folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet à Kamiro d’ouvrir Bureau, Documents, Téléchargements et les disques sans demander pour chaque dossier."
           }
         }
       }
@@ -1451,12 +2451,22 @@
         }
       }
     },
-    "macOS keeps this folder closed to Kamiro. Allow it in Privacy & Security, under Files and Folders or Full Disk Access.": {
+    "MP4 Video": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS garde ce dossier fermé à Kamiro. Autorisez-le dans Confidentialité et sécurité, sous Fichiers et dossiers ou Accès complet au disque."
+            "value": "Vidéo MP4"
+          }
+        }
+      }
+    },
+    "Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
           }
         }
       }
@@ -1481,6 +2491,36 @@
         }
       }
     },
+    "Measure Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer à nouveau"
+          }
+        }
+      }
+    },
+    "Measuring…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesure en cours…"
+          }
+        }
+      }
+    },
+    "Menu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu"
+          }
+        }
+      }
+    },
     "Modified": {
       "localizations": {
         "fr": {
@@ -1501,12 +2541,32 @@
         }
       }
     },
+    "Move Here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer ici"
+          }
+        }
+      }
+    },
     "Move Items Here": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Déplacer les éléments ici"
+          }
+        }
+      }
+    },
+    "Move To": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer vers"
           }
         }
       }
@@ -1621,12 +2681,32 @@
         }
       }
     },
+    "Music": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musique"
+          }
+        }
+      }
+    },
     "Music and Audio": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Musique et audio"
+          }
+        }
+      }
+    },
+    "NAS": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
           }
         }
       }
@@ -1641,12 +2721,32 @@
         }
       }
     },
+    "Name Without Extension": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom sans extension"
+          }
+        }
+      }
+    },
     "Names can’t contain “:”.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Les noms ne peuvent pas contenir « : »."
+          }
+        }
+      }
+    },
+    "Network": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseau"
           }
         }
       }
@@ -1671,12 +2771,32 @@
         }
       }
     },
+    "New File from Clipboard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau fichier depuis le presse-papiers"
+          }
+        }
+      }
+    },
     "New Folder": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Nouveau dossier"
+          }
+        }
+      }
+    },
+    "New Folders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveaux dossiers"
           }
         }
       }
@@ -1701,6 +2821,36 @@
         }
       }
     },
+    "New folders open as": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveaux dossiers s’ouvrent en"
+          }
+        }
+      }
+    },
+    "New tabs too. A folder that's gone opens Home.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveaux onglets aussi. Un dossier disparu ouvre Accueil."
+          }
+        }
+      }
+    },
+    "New windows open on": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouvelles fenêtres s’ouvrent sur"
+          }
+        }
+      }
+    },
     "No Access": {
       "localizations": {
         "fr": {
@@ -1717,16 +2867,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sans date"
-          }
-        }
-      }
-    },
-    "No folder at this path.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun dossier à ce chemin."
           }
         }
       }
@@ -1751,12 +2891,32 @@
         }
       }
     },
+    "No folder at this path.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun dossier à ce chemin."
+          }
+        }
+      }
+    },
     "None": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun"
+          }
+        }
+      }
+    },
+    "Not Downloaded": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non téléchargé"
           }
         }
       }
@@ -1791,6 +2951,16 @@
         }
       }
     },
+    "Only the first may ask for a password; the others use the one in the keychain.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul le premier peut demander un mot de passe ; les autres utilisent celui du trousseau."
+          }
+        }
+      }
+    },
     "Open": {
       "localizations": {
         "fr": {
@@ -1801,12 +2971,32 @@
         }
       }
     },
-    "Open in New Tab": {
+    "Open %@ Here": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir dans un nouvel onglet"
+            "value": "Ouvrir %@ ici"
+          }
+        }
+      }
+    },
+    "Open Folder in %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le dossier dans %@"
+          }
+        }
+      }
+    },
+    "Open Full Disk Access…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l’accès complet au disque…"
           }
         }
       }
@@ -1821,12 +3011,112 @@
         }
       }
     },
+    "Open Settings…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages…"
+          }
+        }
+      }
+    },
+    "Open With": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir avec"
+          }
+        }
+      }
+    },
+    "Open code in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le code dans"
+          }
+        }
+      }
+    },
+    "Open every “%@” file with %@?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir tous les fichiers « %@ » avec %@ ?"
+          }
+        }
+      }
+    },
+    "Open folders in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les dossiers dans"
+          }
+        }
+      }
+    },
+    "Open in %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans %@"
+          }
+        }
+      }
+    },
+    "Open in Kamiro": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans Kamiro"
+          }
+        }
+      }
+    },
+    "Open in New Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans un nouvel onglet"
+          }
+        }
+      }
+    },
+    "Open, Cut, Copy, Paste, Rename, Move to Trash, New Folder and Properties always show.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir, Couper, Copier, Coller, Renommer, Placer dans la corbeille, Nouveau dossier et Propriétés sont toujours là."
+          }
+        }
+      }
+    },
     "Opens With": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "S’ouvre avec"
+          }
+        }
+      }
+    },
+    "Optional. Kamiro does everything else with macOS itself, and never downloads a tool: install one with Homebrew, then check again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatifs. Kamiro fait tout le reste avec macOS lui-même et ne télécharge jamais d’outil : installez-en un avec Homebrew, puis vérifiez de nouveau."
           }
         }
       }
@@ -1851,6 +3141,36 @@
         }
       }
     },
+    "Other": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres"
+          }
+        }
+      }
+    },
+    "Other Apps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres apps"
+          }
+        }
+      }
+    },
+    "Other…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre…"
+          }
+        }
+      }
+    },
     "Over 1 GB": {
       "localizations": {
         "fr": {
@@ -1861,12 +3181,42 @@
         }
       }
     },
+    "PC": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC"
+          }
+        }
+      }
+    },
+    "PDFs": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF"
+          }
+        }
+      }
+    },
     "Pages": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Pages"
+          }
+        }
+      }
+    },
+    "Parent Folder Path": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemin du dossier parent"
           }
         }
       }
@@ -1901,12 +3251,12 @@
         }
       }
     },
-    "PDFs": {
+    "Permissions": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PDF"
+            "value": "Autorisations"
           }
         }
       }
@@ -1917,6 +3267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Images"
+          }
+        }
+      }
+    },
+    "Pin to Sidebar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingler dans la barre latérale"
           }
         }
       }
@@ -2001,6 +3361,26 @@
         }
       }
     },
+    "QuickTime Movie": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéo QuickTime"
+          }
+        }
+      }
+    },
+    "Quit apps that use it, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez les apps qui l’utilisent, puis réessayez."
+          }
+        }
+      }
+    },
     "Read & Write": {
       "localizations": {
         "fr": {
@@ -2017,6 +3397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecture seule"
+          }
+        }
+      }
+    },
+    "Recent Files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers récents"
+          }
+        }
+      }
+    },
+    "Recent Files on Home": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers récents dans Accueil"
+          }
+        }
+      }
+    },
+    "Recent Folders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossiers récents"
+          }
+        }
+      }
+    },
+    "Recent Servers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveurs récents"
           }
         }
       }
@@ -2051,6 +3471,36 @@
         }
       }
     },
+    "Remove Download": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le téléchargement"
+          }
+        }
+      }
+    },
+    "Remove from Recent Servers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer des serveurs récents"
+          }
+        }
+      }
+    },
+    "Remove…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer…"
+          }
+        }
+      }
+    },
     "Rename": {
       "localizations": {
         "fr": {
@@ -2061,12 +3511,42 @@
         }
       }
     },
+    "Rename Disk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer le disque"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer…"
+          }
+        }
+      }
+    },
     "Replace": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Remplacer"
+          }
+        }
+      }
+    },
+    "Report a Problem…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler un problème…"
           }
         }
       }
@@ -2097,6 +3577,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Texte enrichi"
+          }
+        }
+      }
+    },
+    "Right-Click Menu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu contextuel"
+          }
+        }
+      }
+    },
+    "Row size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille des lignes"
+          }
+        }
+      }
+    },
+    "Row size (Control-scroll)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille des lignes (Contrôle + défilement)"
           }
         }
       }
@@ -2141,6 +3651,36 @@
         }
       }
     },
+    "Server": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur"
+          }
+        }
+      }
+    },
+    "Server Address": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse du serveur"
+          }
+        }
+      }
+    },
+    "Servers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveurs"
+          }
+        }
+      }
+    },
     "Sharing & Permissions": {
       "localizations": {
         "fr": {
@@ -2161,12 +3701,22 @@
         }
       }
     },
-    "Show folders you haven't changed like this one": {
+    "Show All": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher comme celui-ci les dossiers que vous n’avez pas modifiés"
+            "value": "Tout afficher"
+          }
+        }
+      }
+    },
+    "Show Disk Usage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’utilisation du disque"
           }
         }
       }
@@ -2201,6 +3751,56 @@
         }
       }
     },
+    "Show Inspector": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’inspecteur"
+          }
+        }
+      }
+    },
+    "Show Log": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le journal"
+          }
+        }
+      }
+    },
+    "Show Preview": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’aperçu"
+          }
+        }
+      }
+    },
+    "Show Status Bar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la barre d’état"
+          }
+        }
+      }
+    },
+    "Show folders you haven't changed like this one": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher comme celui-ci les dossiers que vous n’avez pas modifiés"
+          }
+        }
+      }
+    },
     "Show in Enclosing Folder": {
       "localizations": {
         "fr": {
@@ -2211,12 +3811,22 @@
         }
       }
     },
-    "Show Inspector": {
+    "Show in Kamiro": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher l’inspecteur"
+            "value": "Afficher dans Kamiro"
+          }
+        }
+      }
+    },
+    "Show in Sidebar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans la barre latérale"
           }
         }
       }
@@ -2231,12 +3841,22 @@
         }
       }
     },
-    "Show Status Bar": {
+    "Show on Home": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher la barre d’état"
+            "value": "Afficher dans Accueil"
+          }
+        }
+      }
+    },
+    "Show the folder this one is in": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le dossier qui contient celui-ci"
           }
         }
       }
@@ -2261,12 +3881,32 @@
         }
       }
     },
+    "Show the inspector (⌥⌘I)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’inspecteur (⌥⌘I)"
+          }
+        }
+      }
+    },
     "Show transfers": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Afficher les transferts"
+          }
+        }
+      }
+    },
+    "Sidebar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre latérale"
           }
         }
       }
@@ -2297,6 +3937,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ignorer"
+          }
+        }
+      }
+    },
+    "Smaller for Email": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus léger pour le courriel"
+          }
+        }
+      }
+    },
+    "Smaller items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments plus petits"
+          }
+        }
+      }
+    },
+    "Smaller items (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éléments plus petits (%@)"
+          }
+        }
+      }
+    },
+    "Sort By": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier par"
           }
         }
       }
@@ -2351,6 +4031,16 @@
         }
       }
     },
+    "Terminal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "fr": {
@@ -2367,6 +4057,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "L’élément déjà présent va dans la corbeille"
+          }
+        }
+      }
+    },
+    "The kamiro command in %@ opens another copy of Kamiro.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La commande kamiro dans %@ ouvre une autre copie de Kamiro."
           }
         }
       }
@@ -2391,6 +4091,46 @@
         }
       }
     },
+    "The server can’t be reached, or the share doesn’t exist (error %lld).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur est injoignable ou le partage n’existe pas (erreur %lld)."
+          }
+        }
+      }
+    },
+    "This Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac"
+          }
+        }
+      }
+    },
+    "This Year": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette année"
+          }
+        }
+      }
+    },
+    "This folder is empty.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce dossier est vide."
+          }
+        }
+      }
+    },
     "This folder isn't there anymore.": {
       "localizations": {
         "fr": {
@@ -2411,32 +4151,12 @@
         }
       }
     },
-    "This Mac": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce Mac"
-          }
-        }
-      }
-    },
     "This name is too long.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce nom est trop long."
-          }
-        }
-      }
-    },
-    "This Year": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette année"
           }
         }
       }
@@ -2451,12 +4171,32 @@
         }
       }
     },
+    "Tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outils"
+          }
+        }
+      }
+    },
     "Transfers": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Transferts"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
           }
         }
       }
@@ -2481,22 +4221,22 @@
         }
       }
     },
-    "untitled": {
+    "Under each server in Network. Off, a server's shares open from its page.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "sans titre"
+            "value": "Sous chaque serveur, dans Réseau. Désactivé, les partages d’un serveur s’ouvrent depuis sa page."
           }
         }
       }
     },
-    "untitled folder": {
+    "Unpin": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "dossier sans titre"
+            "value": "Détacher"
           }
         }
       }
@@ -2521,6 +4261,26 @@
         }
       }
     },
+    "Update…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour…"
+          }
+        }
+      }
+    },
+    "Uploading": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi en cours"
+          }
+        }
+      }
+    },
     "Use .%@": {
       "localizations": {
         "fr": {
@@ -2537,6 +4297,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser comme valeurs par défaut"
+          }
+        }
+      }
+    },
+    "Use this app for every “%@” file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser cette app pour tous les fichiers « %@ »."
+          }
+        }
+      }
+    },
+    "Used": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisé"
           }
         }
       }
@@ -2561,6 +4341,16 @@
         }
       }
     },
+    "Views": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Présentations"
+          }
+        }
+      }
+    },
     "Web": {
       "localizations": {
         "fr": {
@@ -2571,12 +4361,52 @@
         }
       }
     },
+    "WebM Video": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéo WebM"
+          }
+        }
+      }
+    },
+    "What’s New in %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés de %@"
+          }
+        }
+      }
+    },
+    "What’s New in %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés de %1$@ %2$@"
+          }
+        }
+      }
+    },
     "Where": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Emplacement"
+          }
+        }
+      }
+    },
+    "Windows Icon (ICO)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône Windows (ICO)"
           }
         }
       }
@@ -2641,242 +4471,113 @@
         }
       }
     },
-    "Files you open show here.": {
+    "Zoom In": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les fichiers que vous ouvrez s’affichent ici."
+            "value": "Zoomer"
           }
         }
       }
     },
-    "Home": {
+    "as Columns": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accueil"
+            "value": "par colonnes"
           }
         }
       }
     },
-    "Pin to Sidebar": {
+    "as Details": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Épingler dans la barre latérale"
+            "value": "par détails"
           }
         }
       }
     },
-    "Recent Files": {
+    "as Icons": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fichiers récents"
+            "value": "par icônes"
           }
         }
       }
     },
-    "Unpin": {
+    "copy": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Détacher"
+            "value": "copie"
           }
         }
       }
     },
-    "%@ free of %@": {
+    "macOS keeps this folder closed to Kamiro. Allow it in Privacy & Security, under Files and Folders or Full Disk Access.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ libres sur %2$@"
+            "value": "macOS garde ce dossier fermé à Kamiro. Autorisez-le dans Confidentialité et sécurité, sous Fichiers et dossiers ou Accès complet au disque."
           }
         }
       }
     },
-    "Show in Sidebar": {
+    "macOS refused the change.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher dans la barre latérale"
+            "value": "macOS a refusé la modification."
           }
         }
       }
     },
-    "%@ (default)": {
+    "smaller": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (par défaut)"
+            "value": "allégé"
+          }
+        }
+      },
+      "comment": "Ends the name of a file made smaller for email: “photo (smaller).jpg”"
+    },
+    "untitled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sans titre"
           }
         }
       }
     },
-    "Access": {
+    "untitled folder": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accès"
+            "value": "dossier sans titre"
           }
         }
       }
     },
-    "Available": {
+    "“%@”": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disponible"
-          }
-        }
-      }
-    },
-    "Capacity": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Capacité"
-          }
-        }
-      }
-    },
-    "Choose an app to open the selected items.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez une app pour ouvrir les éléments sélectionnés."
-          }
-        }
-      }
-    },
-    "Copy Path": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier le chemin"
-          }
-        }
-      }
-    },
-    "Disk": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disque"
-          }
-        }
-      }
-    },
-    "Duplicate": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dupliquer"
-          }
-        }
-      }
-    },
-    "Eject": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éjecter"
-          }
-        }
-      }
-    },
-    "Enter a new name for “%@”.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saisissez un nouveau nom pour « %@ »."
-          }
-        }
-      }
-    },
-    "Format": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Format"
-          }
-        }
-      }
-    },
-    "Open With": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir avec"
-          }
-        }
-      }
-    },
-    "Other…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autre…"
-          }
-        }
-      }
-    },
-    "Quit apps that use it, then try again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quittez les apps qui l’utilisent, puis réessayez."
-          }
-        }
-      }
-    },
-    "Rename Disk": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renommer le disque"
-          }
-        }
-      }
-    },
-    "Rename…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renommer…"
-          }
-        }
-      }
-    },
-    "Used": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilisé"
+            "value": "« %@ »"
           }
         }
       }
@@ -2901,1613 +4602,12 @@
         }
       }
     },
-    "Hide Preview": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquer l’aperçu"
-          }
-        }
-      }
-    },
-    "Show Preview": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher l’aperçu"
-          }
-        }
-      }
-    },
-    "Inspector": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inspecteur"
-          }
-        }
-      }
-    },
-    "Hide the inspector (⌥⌘I)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquer l’inspecteur (⌥⌘I)"
-          }
-        }
-      }
-    },
-    "Show the inspector (⌥⌘I)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher l’inspecteur (⌥⌘I)"
-          }
-        }
-      }
-    },
-    "Terminal": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terminal"
-          }
-        }
-      }
-    },
-    "Open in %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir dans %@"
-          }
-        }
-      }
-    },
-    "Open %@ Here": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir %@ ici"
-          }
-        }
-      }
-    },
-    "Open folders in": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir les dossiers dans"
-          }
-        }
-      }
-    },
-    "Copy Info": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier les infos"
-          }
-        }
-      }
-    },
-    "Name Without Extension": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nom sans extension"
-          }
-        }
-      }
-    },
-    "Parent Folder Path": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chemin du dossier parent"
-          }
-        }
-      }
-    },
-    "Open Folder in %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir le dossier dans %@"
-          }
-        }
-      }
-    },
-    "Code Editor": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éditeur de code"
-          }
-        }
-      }
-    },
-    "Open code in": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir le code dans"
-          }
-        }
-      }
-    },
-    "Compress “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compresser « %@ »"
-          }
-        }
-      }
-    },
-    "Compress %lld Items": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compresser %lld éléments"
-          }
-        }
-      }
-    },
-    "Compressing “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compression de « %@ »"
-          }
-        }
-      }
-    },
-    "Compressing %lld items": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compression de %lld éléments"
-          }
-        }
-      }
-    },
-    "Archive": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archive"
-          }
-        }
-      }
-    },
-    "Compress": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compresser"
-          }
-        }
-      }
-    },
-    "Extract": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extraire"
-          }
-        }
-      }
-    },
-    "Extract Here": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extraire ici"
-          }
-        }
-      }
-    },
-    "Extracting “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extraction de « %@ »"
-          }
-        }
-      }
-    },
-    "Always Open With": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toujours ouvrir avec"
-          }
-        }
-      }
-    },
-    "%@ couldn’t be made the default.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ n’a pas pu devenir l’app par défaut."
-          }
-        }
-      }
-    },
-    "Open every “%@” file with %@?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir tous les fichiers « %@ » avec %@ ?"
-          }
-        }
-      }
-    },
-    "Files of this kind will open with %@ everywhere on this Mac, the Finder included.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les fichiers de ce type s’ouvriront avec %@ partout sur ce Mac, y compris dans le Finder."
-          }
-        }
-      }
-    },
-    "Change All": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout modifier"
-          }
-        }
-      }
-    },
-    "Change All…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout modifier…"
-          }
-        }
-      }
-    },
-    "Use this app for every “%@” file.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser cette app pour tous les fichiers « %@ »."
-          }
-        }
-      }
-    },
-    "Connect to Server": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter au serveur"
-          }
-        }
-      }
-    },
-    "Connect to Server…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter au serveur…"
-          }
-        }
-      }
-    },
-    "Server Address": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse du serveur"
-          }
-        }
-      }
-    },
-    "Recent Servers": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveurs récents"
-          }
-        }
-      }
-    },
-    "Remove from Recent Servers": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retirer des serveurs récents"
-          }
-        }
-      }
-    },
-    "Connecting…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connexion…"
-          }
-        }
-      }
-    },
-    "Connect": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter"
-          }
-        }
-      }
-    },
-    "Connecting was cancelled.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La connexion a été annulée."
-          }
-        }
-      }
-    },
-    "The server can’t be reached, or the share doesn’t exist (error %lld).": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le serveur est injoignable ou le partage n’existe pas (erreur %lld)."
-          }
-        }
-      }
-    },
-    "Eject “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éjecter « %@ »"
-          }
-        }
-      }
-    },
-    "A name alone connects with SMB; afp://, nfs://, https:// (WebDAV) and \\\\server\\share work too.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un nom seul se connecte en SMB ; afp://, nfs://, https:// (WebDAV) et \\\\serveur\\partage fonctionnent aussi."
-          }
-        }
-      }
-    },
-    "New File from Clipboard": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveau fichier depuis le presse-papiers"
-          }
-        }
-      }
-    },
-    "Show on Home": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher dans Accueil"
-          }
-        }
-      }
-    },
-    "Convert": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertir"
-          }
-        }
-      }
-    },
-    "Icon (ICNS)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icône (ICNS)"
-          }
-        }
-      }
-    },
-    "MP4 Video": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vidéo MP4"
-          }
-        }
-      }
-    },
-    "WebM Video": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vidéo WebM"
-          }
-        }
-      }
-    },
-    "About %@ left": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Environ %@ restant"
-          }
-        }
-      }
-    },
-    "Animated GIF": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GIF animé"
-          }
-        }
-      }
-    },
-    "Audio Only (M4A)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio seulement (M4A)"
-          }
-        }
-      }
-    },
-    "QuickTime Movie": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vidéo QuickTime"
-          }
-        }
-      }
-    },
-    "Apple Lossless (ALAC)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Lossless (ALAC)"
-          }
-        }
-      }
-    },
-    "Audio Only (MP3)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio seulement (MP3)"
-          }
-        }
-      }
-    },
-    "Smaller for Email": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus léger pour le courriel"
-          }
-        }
-      }
-    },
-    "smaller": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "allégé"
-          }
-        }
-      },
-      "comment": "Ends the name of a file made smaller for email: “photo (smaller).jpg”"
-    },
-    "Converting “%@” to %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conversion de « %1$@ » en %2$@"
-          }
-        }
-      }
-    },
-    "Copy To": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier vers"
-          }
-        }
-      }
-    },
-    "Move To": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer vers"
-          }
-        }
-      }
-    },
-    "Recent Folders": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dossiers récents"
-          }
-        }
-      }
-    },
-    "Copy Here": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier ici"
-          }
-        }
-      }
-    },
-    "Move Here": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer ici"
-          }
-        }
-      }
-    },
-    "Network": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réseau"
-          }
-        }
-      }
-    },
-    "Connect to “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter à « %@ »"
-          }
-        }
-      }
-    },
-    "Compress To…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compresser vers…"
-          }
-        }
-      }
-    },
-    "Compressing to “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compression vers « %@ »"
-          }
-        }
-      }
-    },
     "“%@” didn't list its shares.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » n’a pas donné la liste de ses partages."
-          }
-        }
-      }
-    },
-    "It may need a name and password, or it isn't answering.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il demande peut-être un nom et un mot de passe, ou il ne répond pas."
-          }
-        }
-      }
-    },
-    "Connect As…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter en tant que…"
-          }
-        }
-      }
-    },
-    "Try Again": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
-          }
-        }
-      }
-    },
-    "Disconnect from “%@”": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se déconnecter de « %@ »"
-          }
-        }
-      }
-    },
-    "Connected Shares": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partages connectés"
-          }
-        }
-      }
-    },
-    "Under each server in Network. Off, a server's shares open from its page.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sous chaque serveur, dans Réseau. Désactivé, les partages d’un serveur s’ouvrent depuis sa page."
-          }
-        }
-      }
-    },
-    "Servers": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveurs"
-          }
-        }
-      }
-    },
-    "Connect all shares when opening a server": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecter tous les partages à l’ouverture d’un serveur"
-          }
-        }
-      }
-    },
-    "Only the first may ask for a password; the others use the one in the keychain.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seul le premier peut demander un mot de passe ; les autres utilisent celui du trousseau."
-          }
-        }
-      }
-    },
-    "Server": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveur"
-          }
-        }
-      }
-    },
-    "NAS": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NAS"
-          }
-        }
-      }
-    },
-    "PC": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PC"
-          }
-        }
-      }
-    },
-    "Mac": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac"
-          }
-        }
-      }
-    },
-    "Laptop": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portable"
-          }
-        }
-      }
-    },
-    "Cloud": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuage"
-          }
-        }
-      }
-    },
-    "Internal Disk": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disque interne"
-          }
-        }
-      }
-    },
-    "External Disk": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disque externe"
-          }
-        }
-      }
-    },
-    "Automatic (%@)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatique (%@)"
-          }
-        }
-      }
-    },
-    "Icon": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icône"
-          }
-        }
-      }
-    },
-    "Disconnect": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déconnecter"
-          }
-        }
-      }
-    },
-    "Downloaded": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Téléchargé"
-          }
-        }
-      }
-    },
-    "Not Downloaded": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non téléchargé"
-          }
-        }
-      }
-    },
-    "Downloading": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Téléchargement en cours"
-          }
-        }
-      }
-    },
-    "Uploading": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoi en cours"
-          }
-        }
-      }
-    },
-    "Conflict": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conflit"
-          }
-        }
-      }
-    },
-    "Cloud Status": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "État dans le nuage"
-          }
-        }
-      }
-    },
-    "Download Now": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Télécharger maintenant"
-          }
-        }
-      }
-    },
-    "Remove Download": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer le téléchargement"
-          }
-        }
-      }
-    },
-    "Windows Icon (ICO)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icône Windows (ICO)"
-          }
-        }
-      }
-    },
-    "Tools": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outils"
-          }
-        }
-      }
-    },
-    "Command-Line Tools": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outils en ligne de commande"
-          }
-        }
-      }
-    },
-    "Copy the line to paste in Terminal": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier la ligne à coller dans Terminal"
-          }
-        }
-      }
-    },
-    "Optional. Kamiro does everything else with macOS itself, and never downloads a tool: install one with Homebrew, then check again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facultatifs. Kamiro fait tout le reste avec macOS lui-même et ne télécharge jamais d’outil : installez-en un avec Homebrew, puis vérifiez de nouveau."
-          }
-        }
-      }
-    },
-    "About Homebrew": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À propos de Homebrew"
-          }
-        }
-      }
-    },
-    "Check Again": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier de nouveau"
-          }
-        }
-      }
-    },
-    "Converts pictures to WebP.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertit les images en WebP."
-          }
-        }
-      }
-    },
-    "Converts WebM, MKV, AVI and other videos macOS can't open.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertit les vidéos WebM, MKV, AVI et autres que macOS ne sait pas ouvrir."
-          }
-        }
-      }
-    },
-    "Converts SVG, EPS and other pictures macOS can't open.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Convertit les images SVG, EPS et autres que macOS ne sait pas ouvrir."
-          }
-        }
-      }
-    },
-    "Folders you already changed keep their view. View › Use as Defaults also sets this.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les dossiers déjà modifiés gardent leur présentation. Présentation › Utiliser comme valeurs par défaut règle aussi ce choix."
-          }
-        }
-      }
-    },
-    "New folders open as": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les nouveaux dossiers s’ouvrent en"
-          }
-        }
-      }
-    },
-    "Recent Files on Home": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichiers récents dans Accueil"
-          }
-        }
-      }
-    },
-    "Sidebar": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barre latérale"
-          }
-        }
-      }
-    },
-    "New windows open on": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les nouvelles fenêtres s’ouvrent sur"
-          }
-        }
-      }
-    },
-    "New tabs too. A folder that's gone opens Home.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les nouveaux onglets aussi. Un dossier disparu ouvre Accueil."
-          }
-        }
-      }
-    },
-    "Downloads": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Téléchargements"
-          }
-        }
-      }
-    },
-    "Choose": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir"
-          }
-        }
-      }
-    },
-    "Another kamiro command is already in %@; Kamiro leaves it alone.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une autre commande kamiro se trouve déjà dans %@ ; Kamiro n’y touche pas."
-          }
-        }
-      }
-    },
-    "Command Line": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ligne de commande"
-          }
-        }
-      }
-    },
-    "In Terminal, kamiro . opens the folder you’re in, and kamiro and a file shows it in its folder.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans Terminal, kamiro . ouvre le dossier où vous êtes, et kamiro suivi d’un fichier le montre dans son dossier."
-          }
-        }
-      }
-    },
-    "Installs the kamiro command in %@, to open folders from Terminal.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installe la commande kamiro dans %@, pour ouvrir des dossiers depuis Terminal."
-          }
-        }
-      }
-    },
-    "Install…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installer…"
-          }
-        }
-      }
-    },
-    "Other Apps": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autres apps"
-          }
-        }
-      }
-    },
-    "Remove…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retirer…"
-          }
-        }
-      }
-    },
-    "The kamiro command in %@ opens another copy of Kamiro.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La commande kamiro dans %@ ouvre une autre copie de Kamiro."
-          }
-        }
-      }
-    },
-    "Update…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mettre à jour…"
-          }
-        }
-      }
-    },
-    "macOS refused the change.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS a refusé la modification."
-          }
-        }
-      }
-    },
-    "All Folders": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tous les dossiers"
-          }
-        }
-      }
-    },
-    "Before files, sorted any way. Off, folders and files mix.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avant les fichiers, quel que soit le tri. Désactivé, dossiers et fichiers se mélangent."
-          }
-        }
-      }
-    },
-    "Columns in Details": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colonnes de la vue Détails"
-          }
-        }
-      }
-    },
-    "Folders on top": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dossiers en premier"
-          }
-        }
-      }
-    },
-    "Folders you already changed keep their view. View › Use as Defaults also sets these.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les dossiers déjà modifiés gardent leur présentation. Présentation › Utiliser comme valeurs par défaut règle aussi ces choix."
-          }
-        }
-      }
-    },
-    "New Folders": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveaux dossiers"
-          }
-        }
-      }
-    },
-    "Sort By": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trier par"
-          }
-        }
-      }
-    },
-    "Views": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Présentations"
-          }
-        }
-      }
-    },
-    "File › New File and the toolbar’s New menu still list every type.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fichier › Nouveau fichier et le menu Nouveau de la barre d’outils proposent toujours tous les types."
-          }
-        }
-      }
-    },
-    "Menu": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu"
-          }
-        }
-      }
-    },
-    "Open, Cut, Copy, Paste, Rename, Move to Trash, New Folder and Properties always show.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir, Couper, Copier, Coller, Renommer, Placer dans la corbeille, Nouveau dossier et Propriétés sont toujours là."
-          }
-        }
-      }
-    },
-    "Right-Click Menu": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu contextuel"
-          }
-        }
-      }
-    },
-    "Show All": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout afficher"
-          }
-        }
-      }
-    },
-    "Row size": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taille des lignes"
-          }
-        }
-      }
-    },
-    "Row size (Control-scroll)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taille des lignes (Contrôle + défilement)"
-          }
-        }
-      }
-    },
-    "%@ in %@ items": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ dans %2$@ éléments"
-          }
-        }
-      }
-    },
-    "%@ items, %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ éléments, %2$@"
-          }
-        }
-      }
-    },
-    "%@, %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$@"
-          }
-        }
-      }
-    },
-    "Archives": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Archives"
-          }
-        }
-      }
-    },
-    "Disk Usage — %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilisation du disque — %@"
-          }
-        }
-      }
-    },
-    "Disk usage map": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carte de l’utilisation du disque"
-          }
-        }
-      }
-    },
-    "Double-click a folder to look inside it.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Double-cliquez sur un dossier pour voir ce qu’il contient."
-          }
-        }
-      }
-    },
-    "Kamiro can’t read this folder.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kamiro ne peut pas lire ce dossier."
-          }
-        }
-      }
-    },
-    "Measure Again": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesurer à nouveau"
-          }
-        }
-      }
-    },
-    "Measuring…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesure en cours…"
-          }
-        }
-      }
-    },
-    "Music": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musique"
-          }
-        }
-      }
-    },
-    "Open in Kamiro": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir dans Kamiro"
-          }
-        }
-      }
-    },
-    "Other": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autres"
-          }
-        }
-      }
-    },
-    "Show Disk Usage": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher l’utilisation du disque"
-          }
-        }
-      }
-    },
-    "Show in Kamiro": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher dans Kamiro"
-          }
-        }
-      }
-    },
-    "Show the folder this one is in": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher le dossier qui contient celui-ci"
-          }
-        }
-      }
-    },
-    "Smaller items": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éléments plus petits"
-          }
-        }
-      }
-    },
-    "Smaller items (%@)": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Éléments plus petits (%@)"
-          }
-        }
-      }
-    },
-    "This folder is empty.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce dossier est vide."
-          }
-        }
-      }
-    },
-    "Zoom In": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zoomer"
-          }
-        }
-      }
-    },
-    "What’s New in %@ %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveautés de %1$@ %2$@"
-          }
-        }
-      }
-    },
-    "All Releases": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes les versions"
-          }
-        }
-      }
-    },
-    "Continue": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer"
           }
         }
       }

@@ -14,7 +14,12 @@ struct BrowserView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .top, spacing: 0) {
-                if let search = model.search { SearchScopeBar(model: model, search: search) }
+                VStack(spacing: 0) {
+                    if FullDiskAccessStore.shared.shouldShowBanner {
+                        FullDiskAccessBanner(store: .shared)
+                    }
+                    if let search = model.search { SearchScopeBar(model: model, search: search) }
+                }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if showStatusBar, !model.isFailed, model.place != .home { StatusBar(model: model) }
@@ -37,9 +42,9 @@ struct BrowserView: View {
             ContentUnavailableView {
                 Label("Kamiro can't open this folder.", systemImage: "lock")
             } description: {
-                Text("macOS keeps this folder closed to Kamiro. Allow it in Privacy & Security, under Files and Folders or Full Disk Access.")
+                Text("Allow Full Disk Access in Privacy & Security so Kamiro can open all your folders without asking for each one.")
             } actions: {
-                Button("Open Privacy Settings") { PrivacySettings.open() }
+                Button("Open Full Disk Access…") { PrivacySettings.open() }
             }
         case .failed(.missing), .failed(.notFolder):
             ContentUnavailableView {
@@ -151,9 +156,7 @@ extension ViewMode {
 
 enum PrivacySettings {
     static func open() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders") {
-            NSWorkspace.shared.open(url)
-        }
+        FullDiskAccessStore.shared.openSettings()
     }
 }
 

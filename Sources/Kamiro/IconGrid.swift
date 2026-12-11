@@ -76,11 +76,15 @@ final class GridCoordinator: NSObject, NSCollectionViewDataSource, NSCollectionV
 
     func update(iconSize size: Double) {
         guard let grid else { return }
-        if renaming != nil {
-            guard focus != model.focusToken else { return }
-            grid.window?.makeFirstResponder(grid)
-            rename?.end()
-            return
+        if let active = renaming {
+            if active.deletingLastPathComponent().canonical != model.folder {
+                rename?.end()
+            } else {
+                guard focus != model.focusToken else { return }
+                grid.window?.makeFirstResponder(grid)
+                rename?.end()
+                return
+            }
         }
         applying = true
         defer { applying = false }
@@ -499,13 +503,16 @@ final class IconCell: NSView {
 final class Thumbnails {
     static let shared = Thumbnails()
     private let cache = NSCache<NSString, NSImage>()
-    /// Files Quick Look has no thumbnail for: their icon stays.
-    private var none: Set<String> = []
+    /// Files Quick Look has no thumbnail for: their icon stays. Bounded with NSCache.
+    private let none = NSCache<NSString, NSNull>()
     private var waiting: [String: [(NSImage?) -> Void]] = [:]
     /// How many thumbnails were asked for, for the self-test.
     private(set) var requested = 0
 
-    init() { cache.countLimit = 2_000 }
+    init() {
+        cache.countLimit = 2_000
+        none.countLimit = 4_000
+    }
 
     private func key(_ file: FileItem, _ size: Double) -> String {
         "\(file.url.path)|\(file.modified?.timeIntervalSince1970 ?? 0)|\(Int(IconSize.thumbnailStep(size)))"
@@ -519,7 +526,7 @@ final class Thumbnails {
     func load(_ file: FileItem, size: Double, scale: CGFloat, done: @escaping (NSImage?) -> Void) {
         guard !file.isFolder else { return }
         let key = key(file, size)
-        guard !none.contains(key) else { return }
+        guard none.object(forKey: key as NSString) == nil else { return }
         if waiting[key] != nil {
             waiting[key]?.append(done)
             return
@@ -550,7 +557,7 @@ final class Thumbnails {
             cache.setObject(made, forKey: key as NSString)
             image = made
         } else {
-            none.insert(key)
+            none.setObject(NSNull(), forKey: key as NSString)
         }
         let callbacks = waiting.removeValue(forKey: key) ?? []
         callbacks.forEach { $0(image) }

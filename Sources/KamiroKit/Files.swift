@@ -177,7 +177,14 @@ public struct ItemOrder: Equatable, Sendable, Codable {
 
     /// `sizes` gives folders their sizes once measured (S-023); until then they sort as smallest.
     public func sorted(_ items: [FileItem], sizes: [URL: Int64] = [:], kinds: KindCache = .shared) -> [FileItem] {
-        let keyed = items.map { (item: $0, kind: key == .kind ? kinds.kind(of: $0) : "") }
+        let keyed = items.map { item in
+            (
+                item: item,
+                kind: key == .kind ? kinds.kind(of: item) : "",
+                ext: key == .ext ? item.url.pathExtension : "",
+                size: key == .size ? (item.size ?? sizes[item.url] ?? -1) : 0
+            )
+        }
         return keyed.sorted { a, b in
             if foldersFirst, a.item.isFolder != b.item.isFolder { return a.item.isFolder }
             let result: ComparisonResult = switch key {
@@ -185,9 +192,9 @@ public struct ItemOrder: Equatable, Sendable, Codable {
             case .modified: Self.compare(a.item.modified ?? .distantPast, b.item.modified ?? .distantPast)
             case .created: Self.compare(a.item.created ?? .distantPast, b.item.created ?? .distantPast)
             case .added: Self.compare(a.item.added ?? .distantPast, b.item.added ?? .distantPast)
-            case .size: Self.compare(a.item.size ?? sizes[a.item.url] ?? -1, b.item.size ?? sizes[b.item.url] ?? -1)
+            case .size: Self.compare(a.size, b.size)
             case .kind: a.kind.localizedStandardCompare(b.kind)
-            case .ext: a.item.url.pathExtension.localizedStandardCompare(b.item.url.pathExtension)
+            case .ext: a.ext.localizedStandardCompare(b.ext)
             }
             if result == .orderedSame {
                 return a.item.name.localizedStandardCompare(b.item.name) == .orderedAscending
@@ -210,11 +217,22 @@ public struct StatusCounts: Equatable, Sendable {
     public let available: Int64?
 
     public init(items: [FileItem], selection: Set<URL>, available: Int64?, sizes: [URL: Int64] = [:]) {
-        self.items = items.count
-        let chosen = items.filter { selection.contains($0.url) }
+        self.init(itemCount: items.count, chosen: items.filter { selection.contains($0.url) },
+                  available: available, sizes: sizes)
+    }
+
+    public init(itemCount: Int, chosen: [FileItem], available: Int64?, sizes: [URL: Int64] = [:]) {
+        self.items = itemCount
         selected = chosen.count
-        let known = chosen.compactMap { $0.size ?? sizes[$0.url] }
-        selectedBytes = known.isEmpty ? nil : known.reduce(0, +)
+        var sum: Int64 = 0
+        var hasKnown = false
+        for item in chosen {
+            if let bytes = item.size ?? sizes[item.url] {
+                sum += bytes
+                hasKnown = true
+            }
+        }
+        selectedBytes = hasKnown ? sum : nil
         self.available = available
     }
 }
