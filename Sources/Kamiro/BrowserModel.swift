@@ -136,6 +136,8 @@ final class BrowserModel {
     @ObservationIgnored weak var columnView: ColumnCoordinator?
 
     @ObservationIgnored private var watcher: FolderWatcher?
+    /// What the load in progress is to select, kept for a refresh that cancels it.
+    @ObservationIgnored private var pendingSelect: Set<URL>?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var remembered: [URL: Set<URL>] = [:]
     @ObservationIgnored private var started = false
@@ -438,8 +440,12 @@ final class BrowserModel {
         loadTask?.cancel()
         let folder = folder
         let order = order
-        let keep = select ?? selection
-        let keepIDs = select == nil ? Set(selectedItems.compactMap(\.fileID)) : []
+        // A refresh that cancels a load meant to select something (the file Compress or Convert
+        // just made, when the folder watcher fires right after) selects it in its place.
+        let carried = select ?? pendingSelect
+        pendingSelect = carried
+        let keep = carried ?? selection
+        let keepIDs = carried == nil ? Set(selectedItems.compactMap(\.fileID)) : []
         if select != nil, clear {
             renameTarget = nil
             setItems([])
@@ -483,7 +489,8 @@ final class BrowserModel {
                     kept.formUnion(list.filter { $0.fileID.map(keepIDs.contains) ?? false }.map(\.url))
                 }
                 selection = kept
-                if select != nil { revealToken += 1 }
+                pendingSelect = nil
+                if carried != nil { revealToken += 1 }
                 // A server page's shares are whole disks across the network: never walked for a size.
                 // Without Full Disk Access, skip TCC-protected folders (Desktop, Documents, Downloads,
                 // mounted drives) in background sizing so opening ~ doesn't trigger per-folder prompts.
@@ -500,6 +507,7 @@ final class BrowserModel {
                 }
                 readCloud(list)
             case .failure(let error):
+                pendingSelect = nil
                 setItems([])
                 state = .failed(error)
                 log.post(error == .denied ? .warning : .error, "Kamiro can't open \(folder.path): \(error)", source: "Browse")
