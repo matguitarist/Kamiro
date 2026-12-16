@@ -20,7 +20,9 @@ extension SelfTest {
         check("⌘T is File › New Tab", newTab?.title == String(localized: "New Tab"), newTab?.title ?? "missing")
         if let newTab, let menu = newTab.menu { menu.performActionForItem(at: menu.index(of: newTab)) }
         await tabs(2)
-        let opened = NSApp.keyWindow
+        // The tab group's selected tab, not NSApp.keyWindow: there is no key window while the
+        // test runs in the background (started from a terminal that keeps the focus).
+        let opened = main?.tabGroup?.selectedWindow
         check("⌘T opens a tab in the same window, in front", main?.tabbedWindows?.count == 2 && opened !== main && Tabs.isBrowser(opened),
               "\(main?.tabbedWindows?.count ?? 0) tabs")
         opened?.close()

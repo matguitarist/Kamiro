@@ -22,9 +22,13 @@ enum Tabs {
         window?.identifier?.rawValue.contains(KamiroApp.browserID) == true
     }
 
-    /// The browser window in front: a new tab joins it.
+    /// The browser window in front: a new tab joins it. While Kamiro is in the background there is
+    /// no key or main window, so it's the frontmost visible browser window then.
     static var front: NSWindow? {
-        [NSApp.keyWindow, NSApp.mainWindow].first { isBrowser($0) } ?? nil
+        if let window = [NSApp.keyWindow, NSApp.mainWindow].compactMap({ $0 }).first(where: { isBrowser($0) }) {
+            return window
+        }
+        return NSApp.orderedWindows.first { isBrowser($0) && $0.isVisible }
     }
 
     /// Opens a browser window on `url` (the start folder when nil), as a tab of `window` when given.
