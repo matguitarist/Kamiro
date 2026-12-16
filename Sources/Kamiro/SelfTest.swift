@@ -141,6 +141,8 @@ extension SelfTest {
             try? FileManager.default.removeItem(at: relDirLink)
             try? FileManager.default.removeItem(at: brokenLink)
             try? FileManager.default.removeItem(at: loopLink)
+            // Let the folder watcher report the removals first, so its reload doesn't land during the next checks.
+            try? await Task.sleep(for: .seconds(0.8))
             browser.refresh()
             await browser.waitUntilLoaded()
 
