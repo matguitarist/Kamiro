@@ -627,11 +627,11 @@ Acceptance:
 Status: done
 
 ### S-059 Choose the terminal
-As the user, I pick which terminal Open in Terminal uses (Terminal, Ghostty, iTerm, Warp, Hyper, kitty, Alacritty, WezTerm), among those installed.
+As the user, I pick which terminal Open in Terminal uses (Terminal, Ghostty, iTerm, Warp, Hyper, Rex, kitty, Alacritty, WezTerm), among those installed.
 Acceptance:
 - [unit] Apple's Terminal is always offered; a chosen terminal that was removed falls back to it; terminals that take a folder on their command line get it there.
 Status: done
-Built: Settings › General › Terminal, a picker with each installed terminal's icon. Terminal, Ghostty, iTerm, Warp and Hyper open the folder like a document; kitty, Alacritty and WezTerm start a new instance with the folder as an argument. The menus name the chosen app: "Open in Ghostty" on a folder, pin or disk, "Open Ghostty Here" on empty space.
+Built: Settings › General › Terminal, a picker with each installed terminal's icon. Terminal, Ghostty, iTerm, Warp, Hyper and Rex open the folder like a document; kitty, Alacritty and WezTerm start a new instance with the folder as an argument. The menus name the chosen app: "Open in Ghostty" on a folder, pin or disk, "Open Ghostty Here" on empty space.
 
 ### S-062 Bigger Details rows and zoom
 As the user, I make the Details rows and icons bigger or smaller with Ctrl-scroll or the status bar's slider, like Windows File Explorer's zoom, and the toolbar's New menu shows the same icons as the right-click menu.

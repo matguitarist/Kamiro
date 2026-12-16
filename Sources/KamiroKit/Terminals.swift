@@ -31,6 +31,7 @@ public struct TerminalApp: Hashable, Sendable, Identifiable {
         TerminalApp(bundleID: "com.googlecode.iterm2", name: "iTerm"),
         TerminalApp(bundleID: "dev.warp.Warp-Stable", name: "Warp"),
         TerminalApp(bundleID: "co.zeit.hyper", name: "Hyper"),
+        TerminalApp(bundleID: "com.superlogical.rex", name: "Rex"),
         TerminalApp(bundleID: "net.kovidgoyal.kitty", name: "kitty", launch: .arguments(["--directory", "{folder}"])),
         TerminalApp(bundleID: "org.alacritty", name: "Alacritty", launch: .arguments(["--working-directory", "{folder}"])),
         TerminalApp(bundleID: "com.github.wez.wezterm", name: "WezTerm", launch: .arguments(["start", "--cwd", "{folder}"])),

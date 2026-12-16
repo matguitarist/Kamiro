@@ -9,8 +9,8 @@ import Testing
     }
 
     @Test func installedKeepsKnownOrder() {
-        let list = TerminalApp.installed { ["com.mitchellh.ghostty", "org.alacritty"].contains($0) }
-        #expect(list.map(\.name) == ["Terminal", "Ghostty", "Alacritty"])
+        let list = TerminalApp.installed { ["com.mitchellh.ghostty", "com.superlogical.rex", "org.alacritty"].contains($0) }
+        #expect(list.map(\.name) == ["Terminal", "Ghostty", "Rex", "Alacritty"])
     }
 
     @Test func choiceFallsBackToAppleWhenRemoved() {
