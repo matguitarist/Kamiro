@@ -29,7 +29,7 @@ struct SettingsView: View {
             case .views: ViewsSettings()
             case .sidebar: SidebarSettings()
             case .menu: MenuSettings()
-            case .appearance: AppearanceSettings()
+            case .appearance: AppearanceSettings(sample: .kamiro)
             case .tools: ToolsSettings()
             case .updates: UpdateSettings()
             }
@@ -333,5 +333,26 @@ extension SidebarSection {
         case .network: String(localized: "Network")
         case .tags: String(localized: "Tags")
         }
+    }
+}
+
+private extension AccentPreviewSample {
+    static var kamiro: AccentPreviewSample {
+        AccentPreviewSample(
+            sidebarItems: [
+                .init(title: String(localized: "Documents"), symbol: "doc", selected: true),
+                .init(title: String(localized: "Pictures"), symbol: "photo"),
+                .init(title: String(localized: "Desktop"), symbol: "menubar.dock.rectangle"),
+            ],
+            heading: String(localized: "Documents"),
+            badge: String(localized: "2 items"),
+            rows: [
+                .init(title: String(localized: "Projects"), done: true, doneSymbol: "folder.fill", strikethroughWhenDone: false),
+                .init(title: String(localized: "Notes.md"), done: false, tag: String(localized: "Work"), pendingSymbol: "doc.text"),
+            ],
+            actionTitle: String(localized: "New Folder"),
+            actionSymbol: "folder.badge.plus",
+            toggleTitle: String(localized: "Hidden Files")
+        )
     }
 }
