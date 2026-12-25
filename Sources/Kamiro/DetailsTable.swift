@@ -15,6 +15,7 @@ struct DetailsTable: NSViewRepresentable {
     let renameToken: Int
     let groupVersion: Int
     let sizesVersion: Int
+    let readVersion: Int
     let cloudVersion: Int
     /// An index into RowSize.steps.
     let rowSize: Int
@@ -139,6 +140,7 @@ final class DetailsCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
     private var version = -1
     private var groupVersion = -1
     private var sizesVersion = -1
+    private var readVersion = 0
     private(set) var cloudVersion = -1
 
     private var reveal = -1
@@ -218,6 +220,15 @@ final class DetailsCoordinator: NSObject, NSTableViewDataSource, NSTableViewDele
             cutVersion = FileClipboard.shared.version
             sizesVersion = model.sizesVersion
             cloudVersion = model.cloudVersion
+            readVersion = model.readVersion
+        }
+        if readVersion != model.readVersion {
+            readVersion = model.readVersion
+            FileExtras.shared.forget()
+            let columns = IndexSet([ListColumn.tags, .comments].map { table.column(withIdentifier: $0.identifier) }
+                .filter { $0 >= 0 && !table.tableColumns[$0].isHidden })
+            let visible = visibleRowIndexes
+            if !columns.isEmpty, !visible.isEmpty { table.reloadData(forRowIndexes: visible, columnIndexes: columns) }
         }
         if cloudVersion != model.cloudVersion {
             cloudVersion = model.cloudVersion

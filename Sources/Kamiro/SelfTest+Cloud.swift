@@ -28,6 +28,7 @@ extension SelfTest {
         check("an app's folder can't be cut, renamed or trashed",
               ![String(localized: "Cut"), String(localized: "Rename"), String(localized: "Move to Trash")].contains { appMenu.contains($0) })
         browser.trashSelection()
+        await FileUndo.settle()
         check("…even with the menu bar's Move to Trash", FileManager.default.fileExists(atPath: numbers.path))
         browser.open([numbers])
         await browser.waitUntilLoaded()

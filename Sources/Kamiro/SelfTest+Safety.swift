@@ -21,14 +21,33 @@ extension SelfTest {
         browser.go(to: to)
         await browser.waitUntilLoaded()
 
+        browser.selection = [to.appending(path: "gone.txt")]
+        browser.trashSelection()
+        check("trashing runs in the background, and Undo is there at once",
+              FileUndo.isBusy && FileUndo.manager.undoActionName == String(localized: "Move to Trash"))
+        FileUndo.manager.undo()
+        await FileUndo.settle()
+        check("…and puts the item back, even asked before the end", names() == ["a.txt", "gone.txt"] && !FileUndo.isBusy, "\(names())")
+        FileUndo.manager.redo()
+        await FileUndo.settle()
+        check("…with a Redo", names() == ["a.txt"], "\(names())")
+        FileUndo.manager.undo()
+        await FileUndo.settle()
+        browser.refresh()
+        await browser.waitUntilLoaded()
+
+        FileUndo.manager.removeAllActions()
         FileUndo.testTrash = .missing
         browser.selection = [to.appending(path: "gone.txt")]
         browser.trashSelection()
+        await FileUndo.settle()
         await browser.waitUntilLoaded()
         check("Move to Trash on a disk without one asks to delete instead",
               browser.pendingDelete == [to.appending(path: "gone.txt")] && browser.deleteHasNoTrash && names().contains("gone.txt"))
+        check("…with nothing to undo", !FileUndo.manager.canUndo)
         try? await Task.sleep(for: .seconds(0.5))
         browser.deleteImmediately()
+        await FileUndo.settle()
         try? await Task.sleep(for: .seconds(0.5))
         check("…and deletes once confirmed", names() == ["a.txt"], "\(names())")
         FileUndo.testTrash = nil
@@ -54,13 +73,26 @@ extension SelfTest {
         check("Stop and Quit waits for the transfer to clean up", center.quit(.stop) == .terminateCancel && quits == 1)
         await center.waitUntilIdle()
         check("…then quits, with the old file untouched", quits == 2 && names() == ["a.txt"] && text() == "old", "\(quits) \(names())")
+
+        browser.selection = [to.appending(path: "a.txt")]
+        browser.trashSelection()
+        let reply = NSApp.delegate?.applicationShouldTerminate?(NSApp)
+        check("quitting waits for a Move to Trash still going", reply == .terminateCancel && quits == 2 && FileUndo.isBusy, "\(quits)")
+        await FileUndo.settle()
+        try? await Task.sleep(for: .seconds(0.2))
+        check("…then quits", quits == 3 && names().isEmpty, "\(quits) \(names())")
+        FileUndo.manager.undo()
+        await FileUndo.settle()
+        try? await Task.sleep(for: .seconds(0.8))
+        await browser.waitUntilLoaded()
         center.terminate = terminate
 
         await startCopy()
         browser.windowClosed()
         for _ in 0..<40 where !center.isIdle { try? await Task.sleep(for: .seconds(0.05)) }
         check("closing the last window with a conflict open keeps both items",
-              center.isIdle && names() == ["a 2.txt", "a.txt"] && text() == "old", "\(names())")
+              center.isIdle && names() == ["a 2.txt", "a.txt"] && text() == "old",
+              "\(names()), idle \(center.isIdle), other windows \(BrowserModel.open.map { "\($0.folder.lastPathComponent) \($0.conflicts.count) \($0.details?.table?.window?.isVisible ?? false)" })")
         browser.windowOpened()
 
         browser.go(to: seed)

@@ -130,7 +130,7 @@ extension BrowserView {
                          reveal: model.revealToken, focus: model.focusToken,
                          cutVersion: FileClipboard.shared.version, renameToken: model.renameToken,
                          groupVersion: model.groupVersion, sizesVersion: model.sizesVersion,
-                         cloudVersion: model.cloudVersion, rowSize: RowSize.clamped(rowSize))
+                         readVersion: model.readVersion, cloudVersion: model.cloudVersion, rowSize: RowSize.clamped(rowSize))
         }
     }
 }

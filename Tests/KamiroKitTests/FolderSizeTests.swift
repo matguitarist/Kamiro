@@ -81,6 +81,19 @@ private func allocated(_ url: URL) -> Int64 {
     #expect(FolderSize.recheckDelay(after: .seconds(180)) == .seconds(1800))
 }
 
+@Test func sizesAreRememberedForTheFoldersVisitedLast() {
+    let a = URL(filePath: "/a"), b = URL(filePath: "/b"), c = URL(filePath: "/c")
+    var memory = SizeMemory(limit: 2)
+    memory.set(10, of: a.appending(path: "x"), in: a)
+    memory.set(20, of: b.appending(path: "x"), in: b)
+    memory.set(11, of: a.appending(path: "x"), in: a)
+    memory.set(30, of: c.appending(path: "x"), in: c)
+    #expect(memory.sizes(in: a) == [a.appending(path: "x"): 11])
+    #expect(memory.sizes(in: b).isEmpty, "the folder measured longest ago goes first")
+    memory.set(nil, of: c.appending(path: "x"), in: c)
+    #expect(memory.sizes(in: c).isEmpty)
+}
+
 @Test func summaryCountsEveryItemInside() throws {
     let dir = try tree()
     defer { try? FileManager.default.removeItem(at: dir) }

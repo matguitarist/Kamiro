@@ -42,7 +42,8 @@ extension SelfTest {
         check("…with the file selected", opened?.selection == [file], "\(opened?.selection.map(\.lastPathComponent) ?? [])")
         let visible = NSApp.windows.filter { Tabs.isBrowser($0) && $0.isVisible }.count
         check("…in front", opened != nil && MenuState.shared.browser === opened && visible == windows + 1, "\(visible) windows, was \(windows)")
-        NSApp.keyWindow?.close()
+        // Not the key window: there is none while the test runs in the background.
+        opened?.details?.table?.window?.close()
         await pause()
         browser.details?.table?.window?.makeKeyAndOrderFront(nil)
         await pause()

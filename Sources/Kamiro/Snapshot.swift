@@ -159,6 +159,7 @@ enum Snapshot {
             case .deleteNoTrash:
                 FileUndo.testTrash = .missing
                 browser.trashSelection()
+                await FileUndo.settle()
             case .connectServer:
                 // Snapshots run on the test settings: these addresses never reach the real ones.
                 ServerHistory.recent = RecentServers(["smb://nas.local/Media", "afp://old-mac.local", "https://dav.example.com/files"])

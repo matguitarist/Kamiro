@@ -344,6 +344,11 @@ extension SelfTest {
         await browser.waitUntilLoaded()
         let again = browser.items.filter(\.isFolder).map(\.name)
         check("…and a refresh keeps that order", again == folders, "\(again)")
+        let version = browser.itemsVersion, reads = browser.readVersion
+        browser.refresh()
+        await browser.waitUntilLoaded()
+        check("a refresh that finds the same items doesn't build the list again",
+              browser.itemsVersion == version && browser.readVersion == reads + 1, "\(browser.itemsVersion - version)")
 
         try? Data(repeating: 9, count: 2_000_000).write(to: url("Photos/Big.raw"))
         for _ in 0..<80 where (browser.folderSizes[url("Photos")] ?? 0) < (measured ?? 0) + 2_000_000 { await pause(0.1) }
@@ -359,6 +364,15 @@ extension SelfTest {
         browser.go(to: url("Empty"))
         await browser.waitUntilLoaded()
         check("leaving a folder stops measuring it", !browser.isMeasuring && browser.folderSizes.isEmpty)
+
+        try? Data(repeating: 9, count: 3_000_000).write(to: url("Photos/Away.raw"))
+        browser.go(to: seed)
+        check("going back shows the sizes from last time at once", browser.folderSizes[url("Photos")] != nil)
+        for _ in 0..<80 where browser.folderSizes[url("Photos")] != allocated(url("Photos")) { await pause(0.1) }
+        check("…then what changed meanwhile", browser.folderSizes[url("Photos")] == allocated(url("Photos")),
+              "\(browser.folderSizes[url("Photos")] ?? -1) vs \(allocated(url("Photos")))")
+        try? FileManager.default.removeItem(at: url("Photos/Away.raw"))
+        await browser.waitUntilLoaded()
     }
 
     // S-022: groups with headers that fold.
@@ -550,6 +564,7 @@ extension SelfTest {
         await browser.waitUntilLoaded()
         check("Return saves the new name", FileManager.default.fileExists(atPath: url("Projects/notes old.md").path))
         FileUndo.manager.undo()
+        await FileUndo.settle()
         await pause(0.5)
         await browser.waitUntilLoaded()
         browser.mode = .details

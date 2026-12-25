@@ -236,6 +236,7 @@ extension SelfTest {
         }
         func settle() async {
             await TransferCenter.shared.waitUntilIdle()
+            await FileUndo.settle()
             await pause(0.2)
             await browser.waitUntilLoaded()
         }
@@ -404,23 +405,28 @@ extension SelfTest {
         await open()
         browser.selection = [url("Invoice 12.pdf")]
         key(51, .command)
+        await FileUndo.settle()
         await browser.waitUntilLoaded()
         check("⌘⌫ moves to the Trash", !exists("Invoice 12.pdf") && files.fileExists(atPath: trash.appending(path: "Invoice 12.pdf").path))
         FileUndo.manager.undo()
+        await FileUndo.settle()
         await pause()
         check("Undo puts it back", exists("Invoice 12.pdf"))
         await open()
         browser.selection = [url("budget.csv")]
         key(51)
+        await FileUndo.settle()
         await browser.waitUntilLoaded()
         await pause()
         check("⌫ alone moves to the Trash, like Windows", !exists("budget.csv")
               && files.fileExists(atPath: trash.appending(path: "budget.csv").path))
         FileUndo.manager.undo()
+        await FileUndo.settle()
         await pause()
         await open()
         browser.selection = [url("budget.csv")]
         key(117)
+        await FileUndo.settle()
         await browser.waitUntilLoaded()
         await pause()
         check("Forward Delete does too", !exists("budget.csv"))
@@ -430,6 +436,7 @@ extension SelfTest {
         await pause(0.6)
         check("⌥⌘⌫ asks “Delete 2 Items Immediately?”", browser.pendingDelete?.count == 2 && table?.window?.attachedSheet != nil)
         browser.deleteImmediately()
+        await FileUndo.settle()
         await pause(0.5)
         check("…and deletes them for good", !exists("Track 10.m4a") && !files.fileExists(atPath: trash.appending(path: "Track 10.m4a").path))
 
@@ -450,9 +457,11 @@ extension SelfTest {
         check("Edit › Undo says “Undo Move of 3 Items”", undoItem?.title == expected,
               "\(undoItem?.title ?? "no Undo item") action \(String(describing: undoItem?.action)) target \(String(describing: undoItem?.target)) all: \(NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items).filter { $0.title.hasPrefix("Undo") || $0.title.hasPrefix("Annuler") }.map { "\($0.title) \(String(describing: $0.action))" } ?? [])")
         FileUndo.manager.undo()
+        await FileUndo.settle()
         await pause()
         check("Undo moves all three back in one step", ["Track 1.m4a", "Track 2.m4a", "Track 3.m4a"].allSatisfy { exists($0) })
         FileUndo.manager.redo()
+        await FileUndo.settle()
         await pause()
         check("Redo moves them again", exists("Music/Track 1.m4a") && !exists("Track 1.m4a"))
 

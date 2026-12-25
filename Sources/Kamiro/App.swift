@@ -106,6 +106,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Quitting, or closing the last window, while files are being copied asks first.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let reply = askAboutTransfers()
+        // Trashing, deleting and undoing end first: undoing a move between disks copies.
+        guard reply == .terminateNow, FileUndo.isBusy else { return reply }
+        Task {
+            await FileUndo.settle()
+            TransferCenter.shared.terminate()
+        }
+        return .terminateCancel
+    }
+
+    private func askAboutTransfers() -> NSApplication.TerminateReply {
         let center = TransferCenter.shared
         guard !center.isIdle else { return .terminateNow }
         let alert = NSAlert()

@@ -48,6 +48,9 @@ final class BrowserModel {
     }
     /// Goes up each time `items` changes, so the table reloads only then.
     private(set) var itemsVersion = 0
+    /// Goes up when the folder was read again and holds the same items: the list keeps its rows,
+    /// and reads again only what isn't in an item (tags, comments).
+    private(set) var readVersion = 0
     var selection: Set<URL> = [] {
         didSet { if selection != oldValue { publish() } }
     }
@@ -493,7 +496,7 @@ final class BrowserModel {
         let hidden = HiddenFiles.shown
         // Test runs look for tags in the test tree, which Spotlight doesn't index.
         let tagRoot = Store.isOverridden ? Store.seedFolder : nil
-        // A refresh sorts with the folder sizes known so far; a folder just opened has none.
+        // Sorts with the folder sizes known so far, or from an earlier visit.
         let measured = folderSizes
         let measuredVersion = sizesVersion
         let reading = Task.detached(priority: .userInitiated) {
@@ -510,7 +513,8 @@ final class BrowserModel {
             showsLoading = false
             switch result {
             case .success(let (list, space)):
-                setItems(list)
+                // Something inside a file changed, or nothing did: a big list isn't built again.
+                if state == .ready, folder.isFileURL, list == allItems { readVersion += 1 } else { setItems(list) }
                 available = space
                 state = .ready
                 // Sizes that arrived during the read aren't in its order yet.
@@ -529,10 +533,9 @@ final class BrowserModel {
                     let hasFullAccess = FullDiskAccessStore.shared.isGranted
                     let toMeasure = list.filter {
                         ($0.isFolder || $0.isPackage) && !$0.isSymbolicLink
-                            && folderSizes[$0.url] == nil
                             && (hasFullAccess || !FullDiskAccess.isProtectedFolder($0.url))
                     }.map(\.url)
-                    sizes.measure(toMeasure)
+                    sizes.measureMissing(toMeasure)
                 } else if select != nil {
                     connectAllShares()
                 }

@@ -15,6 +15,12 @@ public enum FolderSize {
         try summary(folder).bytes
     }
 
+    /// The same, on FileKit's own threads: several folders can be measured at once without holding
+    /// up the rest of the app's work.
+    public static func measureInBackground(_ folder: URL) async throws -> Int64 {
+        try await FileKit.FolderSize.measure(folder, options: .init(skipping: FileKit.FolderSize.otherAppsData)).allocated
+    }
+
     /// Size on disk and how many items are inside, at every depth, hidden ones included (Properties).
     public static func summary(_ folder: URL) throws -> (bytes: Int64, items: Int) {
         do {
@@ -30,6 +36,30 @@ public enum FolderSize {
     /// walk (~/Library) is measured now and then instead of without end.
     public static func recheckDelay(after took: Duration) -> Duration {
         max(.seconds(2), took * 10)
+    }
+}
+
+/// The sizes measured in the folders visited last, so going back to one shows them at once while
+/// they're measured again. Kept until Kamiro quits.
+public struct SizeMemory: Sendable {
+    private var folders: [URL: [URL: Int64]] = [:]
+    /// The folder measured longest ago first.
+    private var order: [URL] = []
+    private let limit: Int
+
+    public init(limit: Int = 200) { self.limit = limit }
+
+    /// What the items directly inside `folder` measured last time.
+    public func sizes(in folder: URL) -> [URL: Int64] { folders[folder] ?? [:] }
+
+    /// Remembers an item's size, or forgets it when it can't be measured any more (nil).
+    public mutating func set(_ size: Int64?, of item: URL, in folder: URL) {
+        if order.last != folder {
+            order.removeAll { $0 == folder }
+            order.append(folder)
+            if order.count > limit { folders[order.removeFirst()] = nil }
+        }
+        folders[folder, default: [:]][item] = size
     }
 }
 

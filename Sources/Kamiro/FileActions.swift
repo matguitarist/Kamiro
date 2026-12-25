@@ -37,11 +37,26 @@ final class FileClipboard {
     }
 }
 
-/// One Undo stack for file changes in every window, like the Finder's.
+/// One Undo stack for file changes in every window, like the Finder's. Trashing, deleting and
+/// undoing run off the main thread: a server or a big folder can take a while.
 enum FileUndo {
     static let manager = UndoManager()
-    private final class Target {}
-    private static let target = Target()
+
+    /// One action on the stack. Its change is known once the work on disk is done.
+    private final class Step {
+        var change = Task { FileChange.batch([]) }
+    }
+
+    /// What some work changed, and what it couldn't do.
+    nonisolated struct Outcome: Sendable {
+        var change = FileChange.batch([])
+        /// "Couldn't delete /a/b: …", for the log.
+        var problems: [String] = []
+        /// Items on a disk without a Trash.
+        var noTrash: [URL] = []
+
+        mutating func failed(_ what: String, _ error: any Error) { problems.append("\(what): \(error.localizedDescription)") }
+    }
 
     /// Where trashed items go: the real Trash, or /tmp/Kamiro-trash in test runs.
     static var trash: TrashCan {
@@ -52,23 +67,94 @@ enum FileUndo {
     /// The self-test and snapshots act as on a disk without a Trash.
     static var testTrash: TrashCan?
 
+    // MARK: Work off the main thread
+
+    private static var running: [UUID: Task<Void, Never>] = [:]
+    private static var undoing: Task<Void, Never>?
+    /// Items being trashed or deleted: a second Delete on them does nothing.
+    private(set) static var inUse: Set<URL> = []
+
+    /// True while something is trashed, deleted or undone. Quitting waits for it.
+    static var isBusy: Bool { !running.isEmpty }
+
+    /// Waits until the work started so far, and what follows it, is done.
+    static func settle() async {
+        while let next = running.values.first { await next.value }
+    }
+
+    /// Runs `body` off the main thread for `step`, then `then` on it. Work waits for an undo still
+    /// going, and an undo (`alone`) for everything before it, so they never meet on the same files.
+    private static func work(for step: Step, alone: Bool = false, _ body: @escaping @Sendable () async -> Outcome,
+                             then: @escaping (Outcome) -> Void = { _ in }) {
+        let before = alone ? Array(running.values) : [undoing].compactMap(\.self)
+        let id = UUID()
+        let result = Task {
+            for other in before { await other.value }
+            return await offMain(body)
+        }
+        let end = Task {
+            let outcome = await result.value
+            for problem in outcome.problems { Store.log.post(.error, problem, source: "Files") }
+            if !outcome.problems.isEmpty { NSSound.beep() }
+            then(outcome)
+            if outcome.change.isEmpty {
+                // Nothing to undo after all. Taken out before the undo manager has closed the event it
+                // came in, the step would leave an Undo that does nothing.
+                while manager.groupingLevel > 0 { try? await Task.sleep(for: .milliseconds(10)) }
+                manager.removeAllActions(withTarget: step)
+            }
+            running[id] = nil
+        }
+        running[id] = end
+        if alone { undoing = end }
+        step.change = Task { await result.value.change }
+    }
+
+    @concurrent
+    nonisolated private static func offMain(_ body: @Sendable () async -> Outcome) async -> Outcome { await body() }
+
+    /// Trashes or deletes `urls`. With a `name` it can be undone, from the start: Undo waits for it.
+    static func perform(_ name: String?, on urls: [URL], _ body: @escaping @Sendable () -> Outcome, then: @escaping (Outcome) -> Void) {
+        inUse.formUnion(urls)
+        let step = Step()
+        work(for: step, body) { outcome in
+            inUse.subtract(urls)
+            then(outcome)
+        }
+        if let name { register(step, name: name) }
+    }
+
+    // MARK: Undo
+
     static func record(_ change: FileChange, name: String) {
         guard !change.isEmpty else { return }
-        manager.registerUndo(withTarget: target) { _ in
-            MainActor.assumeIsolated { reverse(change, name: name) }
+        let step = Step()
+        step.change = Task { change }
+        register(step, name: name)
+    }
+
+    private static func register(_ step: Step, name: String) {
+        // The handler keeps the step: the manager doesn't hold its target.
+        manager.registerUndo(withTarget: step) { _ in
+            MainActor.assumeIsolated { reverse(step, name: name) }
         }
         manager.setActionName(name)
     }
 
-    /// Undoes `change`; registering its inverse while undoing makes it the Redo.
-    private static func reverse(_ change: FileChange, name: String) {
-        var failed = false
-        let done = change.undo(trash: trash) { error in
-            failed = true
-            Store.log.post(.error, "Couldn't undo part of \(name): \(error.localizedDescription)", source: "Undo")
+    /// Undoes a step; registering its inverse while undoing makes it the Redo.
+    private static func reverse(_ step: Step, name: String) {
+        let trash = trash
+        let earlier = step.change
+        let inverse = Step()
+        work(for: inverse, alone: true) {
+            let change = await earlier.value
+            var outcome = Outcome()
+            var errors: [any Error] = []
+            outcome.change = change.undo(trash: trash) { errors.append($0) }
+            for error in errors { outcome.failed("Couldn't undo part of \(name)", error) }
+            return outcome
         }
-        record(done, name: name)
-        if failed { NSSound.beep() }
+        register(inverse, name: name)
     }
 }
 
@@ -213,25 +299,31 @@ extension BrowserModel {
     // MARK: Trash and delete (S-016)
 
     func trashSelection() {
-        let urls = orderedSelection
+        let urls = orderedSelection.filter { !FileUndo.inUse.contains($0) }
         guard !urls.isEmpty, !selectionHasAppFolder else { return }
-        var moves: [FileMove] = []
-        var noTrash: [URL] = []
-        for url in urls {
-            do {
-                moves.append(FileMove(from: url, to: try FileUndo.trash.put(url)))
-            } catch is TrashCan.NoTrash {
-                noTrash.append(url)
-            } catch {
-                fail("Couldn't move \(url.path) to the Trash", error)
+        let trash = FileUndo.trash
+        FileUndo.perform(String(localized: "Move to Trash"), on: urls) {
+            var outcome = FileUndo.Outcome()
+            var moves: [FileMove] = []
+            for url in urls {
+                do {
+                    moves.append(FileMove(from: url, to: try trash.put(url)))
+                } catch is TrashCan.NoTrash {
+                    outcome.noTrash.append(url)
+                } catch {
+                    outcome.failed("Couldn't move \(url.path) to the Trash", error)
+                }
             }
-        }
-        FileUndo.record(.trashed(moves), name: String(localized: "Move to Trash"))
-        refresh()
-        // A server's share often has no Trash: offer to delete, like the Finder.
-        if !noTrash.isEmpty {
-            deleteHasNoTrash = true
-            pendingDelete = noTrash
+            outcome.change = .trashed(moves)
+            return outcome
+        } then: { [weak self] outcome in
+            guard let self else { return }
+            refresh()
+            // A server's share often has no Trash: offer to delete, like the Finder.
+            if !outcome.noTrash.isEmpty {
+                deleteHasNoTrash = true
+                pendingDelete = outcome.noTrash
+            }
         }
     }
 
@@ -263,17 +355,25 @@ extension BrowserModel {
     }
 
     func deleteImmediately() {
-        guard let urls = pendingDelete else { return }
+        guard let asked = pendingDelete else { return }
         pendingDelete = nil
-        for url in urls {
-            do {
-                try FileManager.default.removeItem(at: url)
-                log.post(.info, "Deleted \(url.path)", source: "Delete")
-            } catch {
-                fail("Couldn't delete \(url.path)", error)
+        let urls = asked.filter { !FileUndo.inUse.contains($0) }
+        guard !urls.isEmpty else { return }
+        let log = log
+        FileUndo.perform(nil, on: urls) {
+            var outcome = FileUndo.Outcome()
+            for url in urls {
+                do {
+                    try FileManager.default.removeItem(at: url)
+                    log.post(.info, "Deleted \(url.path)", source: "Delete")
+                } catch {
+                    outcome.failed("Couldn't delete \(url.path)", error)
+                }
             }
+            return outcome
+        } then: { [weak self] _ in
+            self?.refresh()
         }
-        refresh()
     }
 
     // MARK: Conflicts (S-013)

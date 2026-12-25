@@ -180,8 +180,10 @@ extension SelfTest {
         check("Extract Here brings out “Guide 2.pdf” next to it, the original kept", exists("Guide 2.pdf") && exists("Guide.pdf"),
               ((try? FileManager.default.contentsOfDirectory(atPath: seed.path)) ?? []).filter { $0.hasPrefix("Guide") }.joined(separator: ", "))
         FileUndo.manager.undo()
+        await FileUndo.settle()
         check("Undo takes the extracted file away", !exists("Guide 2.pdf"))
         FileUndo.manager.undo()
+        await FileUndo.settle()
         check("Undo again takes the archive away", !exists("Guide.zip"))
         browser.selection = [url("Guide.pdf"), url("Projects")]
         check("two items offer Compress 2 Items", titles(browser.contextMenu(onItems: true)).contains(t("Compress \(2) Items")))
@@ -216,6 +218,7 @@ extension SelfTest {
         check("Convert › JPEG makes “Lotus.jpg” beside it, selected", exists("Lotus.jpg") && browser.selection == [url("Lotus.jpg")],
               "\(browser.selection.map(\.lastPathComponent))")
         FileUndo.manager.undo()
+        await FileUndo.settle()
         check("Undo takes the converted file away", !exists("Lotus.jpg") && exists("Lotus.png"))
         browser.selection = [url("Guide.pdf")]
         check("a PDF offers only Smaller for Email",
