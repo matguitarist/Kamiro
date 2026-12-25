@@ -1,5 +1,12 @@
 # Kamiro fix log
 
+## 2026-12-24 Releasing always ended with "the feed doesn't show … yet"
+
+Symptom: `tools/release.sh` tried for 5 minutes, then warned that the feed didn't show the new version, though it did.
+Cause: `curl … | grep -q` under `pipefail`: grep stops reading at the match, curl fails writing to the closed pipe, and the whole line counts as failed.
+Fix: grep reads to the end, with its output sent to /dev/null.
+Rule: Under `pipefail`, don't end a pipe with a command that stops reading early (`grep -q`, `head`) when its result is tested.
+
 ## 2026-12-24 Searching a disk Spotlight doesn't index showed nothing
 
 Symptom: on a USB disk with indexing turned off, a search showed "Loading…" for minutes; in /tmp it found nothing, though the file was there.
