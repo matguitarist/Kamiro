@@ -68,6 +68,34 @@ import Testing
     #expect(throws: FolderError.self) { try DiskUsage.scan(root.appending(path: "nope")) }
 }
 
+@Test func diskUsageShowsAnAppAsOneTileAndCountsUnreadableFolders() throws {
+    let root = URL(filePath: NSTemporaryDirectory()).appending(path: "Kamiro-diskusage-\(UUID().uuidString)")
+    let inApp = root.appending(path: "Tool.app/Contents/Nested.bundle"), locked = root.appending(path: "Locked")
+    let files = FileManager.default
+    try files.createDirectory(at: inApp, withIntermediateDirectories: true)
+    try files.createDirectory(at: locked, withIntermediateDirectories: true)
+    defer {
+        try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path)
+        try? files.removeItem(at: root)
+    }
+    try Data(count: 50_000).write(to: inApp.appending(path: "a.dylib"))
+    try Data(count: 20_000).write(to: root.appending(path: "Tool.app/Contents/b"))
+    try Data(count: 1_000).write(to: root.appending(path: "Été.JPG"))
+    try files.createSymbolicLink(at: root.appending(path: "link"), withDestinationURL: inApp)
+    try files.setAttributes([.posixPermissions: 0], ofItemAtPath: locked.path)
+
+    let tree = try DiskUsage.scan(root)
+    let app = try #require(tree.children.first { $0.name == "Tool.app" })
+    #expect(app.category == .apps && app.children.isEmpty && app.items == 4)
+    #expect(app.size == (try FolderSize.measure(root.appending(path: "Tool.app"))))
+    #expect(tree.size == (try FolderSize.measure(root)))
+    // The app and its 4 items, Locked, the picture, the link.
+    #expect(tree.items == 8)
+    #expect(tree.children.first { $0.name == "Locked" }?.isFolder == true)
+    #expect(tree.children.first { $0.name.hasSuffix(".JPG") }?.category == .pictures)
+    #expect(tree.children.first { $0.name == "link" }?.size == 0)
+}
+
 @Test func diskCategoriesFollowTypes() {
     #expect(DiskCategory.of(URL(filePath: "/x/a.jpg")) == .pictures)
     #expect(DiskCategory.of(URL(filePath: "/x/a.mov")) == .movies)

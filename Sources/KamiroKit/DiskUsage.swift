@@ -25,8 +25,9 @@ public enum DiskCategory: String, CaseIterable, Sendable {
 /// One item in the disk usage map: a folder with what's inside it, a file, or a folder's
 /// smallest files folded into one tile. Built once by DiskUsage.scan and never changed.
 public struct DiskNode: Identifiable, Sendable {
-    public let id: String
-    public let url: URL
+    /// Where it is; for the smaller-items tile, the folder it's in. Text, not a URL: a map has a
+    /// node for nearly every file, and making a URL costs more than reading the file's size.
+    private let path: String
     public let name: String
     /// Size on disk, as FolderSize counts it.
     public let size: Int64
@@ -36,12 +37,17 @@ public struct DiskNode: Identifiable, Sendable {
     /// Biggest first. Empty for files, packages, and the smaller-items tile.
     public let children: [DiskNode]
 
+    public var id: String { category == .smaller ? path + "/\u{0}smaller" : path }
+    public var url: URL { URL(filePath: path, directoryHint: .notDirectory) }
     public var isFolder: Bool { category == .folder }
     public var isSmallerItems: Bool { category == .smaller }
 
     public init(url: URL, name: String, size: Int64, items: Int = 0, category: DiskCategory, children: [DiskNode] = []) {
-        id = category == .smaller ? url.path + "/\u{0}smaller" : url.path
-        self.url = url
+        self.init(path: url.path, name: name, size: size, items: items, category: category, children: children)
+    }
+
+    init(path: String, name: String, size: Int64, items: Int = 0, category: DiskCategory, children: [DiskNode] = []) {
+        self.path = path
         self.name = name
         self.size = size
         self.items = items
@@ -76,9 +82,6 @@ public enum DiskUsage {
         }
     }
 
-    static let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .totalFileAllocatedSizeKey,
-                                         .fileAllocatedSizeKey, .linkCountKey, .fileIdentifierKey, .volumeIdentifierKey]
-
     /// Throws FolderError.denied when the folder can't be read, CancellationError when its task stops.
     /// `progress` is called now and then from the scanning thread.
     public static func scan(_ folder: URL, keep: Int = keptFiles,
@@ -93,74 +96,150 @@ public enum DiskUsage {
         } else {
             rootURL = folder
         }
-        guard let handle = opendir(rootURL.path) else { throw FolderError.denied }
-        closedir(handle)
-        let volume = try? rootURL.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? NSObject
-        var walker = Walker(volume: volume, keep: keep, progress: progress)
-        let root = try walker.folder(rootURL.canonical, name: FileManager.default.displayName(atPath: folder.path))
+        var walker = Walker(keep: keep, progress: progress)
+        let root = try walker.walk(rootURL.canonical.path, name: FileManager.default.displayName(atPath: folder.path))
         progress(walker.done)
         return root
     }
 
+    /// Walks the tree with fts, as FolderSize does: one system call an item, where reading the
+    /// same facts through URLs took twice as long as the count itself.
     private struct Walker {
-        let volume: NSObject?
+        /// A folder being read: what was found directly inside it so far.
+        private struct Level {
+            let path: String
+            let name: String
+            /// Inside an app or another package, which shows as one tile: only the total counts.
+            var isPackage = false
+            var bytes: Int64 = 0
+            var items = 0
+            var folders: [DiskNode] = []
+            var packages: [DiskNode] = []
+            var files: [(name: String, size: Int64)] = []
+        }
+
         let keep: Int
         let progress: @Sendable (Progress) -> Void
         var done = Progress()
-        var linked: Set<UInt64> = []
-        var sinceReport = 0
+        private var linked: Set<ino_t> = []
+        private var sinceReport = 0
+        /// Each extension's category: a folder of a million photos asks for .jpg once.
+        private var categories: [String: DiskCategory] = [:]
 
-        init(volume: NSObject?, keep: Int, progress: @escaping @Sendable (Progress) -> Void) {
-            self.volume = volume
+        init(keep: Int, progress: @escaping @Sendable (Progress) -> Void) {
             self.keep = keep
             self.progress = progress
         }
 
-        mutating func folder(_ url: URL, name: String) throws -> DiskNode {
-            let contents = (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: keys, options: [])) ?? []
-            var folders: [DiskNode] = []
-            var files: [DiskNode] = []
-            var items = 0
-            for found in contents {
+        mutating func walk(_ root: String, name: String) throws -> DiskNode {
+            guard let start = strdup(root) else { throw FolderError.denied }
+            defer { free(start) }
+            var paths: [UnsafeMutablePointer<CChar>?] = [start, nil]
+            guard let fts = paths.withUnsafeMutableBufferPointer({ fts_open($0.baseAddress!, FTS_PHYSICAL | FTS_NOCHDIR, nil) })
+            else { throw FolderError.denied }
+            defer { fts_close(fts) }
+            var disk: dev_t?
+            // The folders from the root to the one being read.
+            var levels: [Level] = []
+            while let entry = fts_read(fts) {
                 if Task.isCancelled { throw CancellationError() }
-                guard let values = try? found.resourceValues(forKeys: Set(keys)) else { continue }
-                // Named from the folder's own path, so every id starts with its folder's (the
-                // listing can answer /private/tmp for /tmp).
-                let child = url.appending(path: found.lastPathComponent, directoryHint: .notDirectory)
-                count()
-                items += 1
-                let isDirectory = values.isDirectory == true && values.isSymbolicLink != true
-                if isDirectory {
+                let depth = Int(entry.pointee.fts_level)
+                switch Int32(entry.pointee.fts_info) {
+                case FTS_D where depth == 0:
+                    disk = entry.pointee.fts_statp?.pointee.st_dev
+                    levels = [Level(path: root, name: name)]
+                case FTS_D:
+                    let name = Self.name(of: entry)
+                    let path = levels[depth - 1].path == "/" ? "/" + name : levels[depth - 1].path + "/" + name
+                    count(in: &levels[depth - 1])
                     // Another disk mounted inside, or other apps' data: left out, as FolderSize does.
-                    if let volume, let other = values.volumeIdentifier as? NSObject, !volume.isEqual(other) { continue }
-                    if FolderSize.skipped.contains(child.canonical.path) { continue }
-                    let inside = try folder(child, name: child.lastPathComponent)
-                    items += inside.items
-                    if values.isPackage == true {
-                        files.append(DiskNode(url: child, name: child.lastPathComponent, size: inside.size, items: inside.items,
-                                              category: DiskCategory.of(child, isPackage: true)))
+                    if entry.pointee.fts_statp?.pointee.st_dev != disk || FolderSize.skipped.contains(path) {
+                        _ = fts_set(fts, entry, FTS_SKIP)
                     } else {
-                        folders.append(inside)
+                        levels.append(Level(path: path, name: name, isPackage: levels[depth - 1].isPackage || Self.isPackage(path)))
                     }
+                case FTS_DNR where depth == 0, FTS_NS where depth == 0, FTS_ERR where depth == 0:
+                    throw FolderError.denied
+                case FTS_DP, FTS_DNR:
+                    // A folder left out ends here too, without a level of its own.
+                    guard levels.count == depth + 1 else { continue }
+                    let level = levels.removeLast()
+                    guard depth > 0 else { return node(for: level) }
+                    levels[depth - 1].items += level.items
+                    if levels[depth - 1].isPackage {
+                        levels[depth - 1].bytes += level.bytes
+                    } else if level.isPackage {
+                        levels[depth - 1].packages.append(DiskNode(
+                            path: level.path, name: level.name, size: level.bytes, items: level.items,
+                            category: DiskCategory.of(URL(filePath: level.path, directoryHint: .notDirectory), isPackage: true)))
+                    } else {
+                        levels[depth - 1].folders.append(node(for: level))
+                    }
+                case FTS_F, FTS_SL, FTS_SLNONE, FTS_DEFAULT:
+                    guard depth > 0 else { throw FolderError.denied }
+                    count(in: &levels[depth - 1])
+                    var size: Int64 = 0
+                    if Int32(entry.pointee.fts_info) == FTS_F, let facts = entry.pointee.fts_statp {
+                        if facts.pointee.st_nlink > 1, !linked.insert(facts.pointee.st_ino).inserted { continue }
+                        size = Int64(facts.pointee.st_blocks) * 512
+                    }
+                    done.bytes += size
+                    if levels[depth - 1].isPackage {
+                        levels[depth - 1].bytes += size
+                    } else {
+                        levels[depth - 1].files.append((Self.name(of: entry), size))
+                    }
+                default:
                     continue
                 }
-                if (values.linkCount ?? 1) > 1, let id = values.fileIdentifier, !linked.insert(id).inserted { continue }
-                let size = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
-                done.bytes += size
-                files.append(DiskNode(url: child, name: child.lastPathComponent, size: size, category: DiskCategory.of(child)))
             }
-            files.sort { $0.size > $1.size }
-            if files.count > keep + 1 {
-                let rest = files[keep...]
-                files = Array(files[..<keep])
-                files.append(DiskNode(url: url, name: "", size: rest.reduce(0) { $0 + $1.size }, items: rest.count, category: .smaller))
+            throw FolderError.denied
+        }
+
+        /// The finished folder: its biggest files as they are, the rest as one tile.
+        private mutating func node(for level: Level) -> DiskNode {
+            var level = level
+            // Packages count among the files kept, as they show like files.
+            level.files.sort { $0.size > $1.size }
+            var kept = level.files.prefix(keep + 1 + level.packages.count).map { file in
+                DiskNode(path: level.path == "/" ? "/" + file.name : level.path + "/" + file.name, name: file.name, size: file.size,
+                         category: category(of: file.name))
             }
-            let children = (folders + files).sorted { $0.size > $1.size }
-            return DiskNode(url: url, name: name, size: children.reduce(0) { $0 + $1.size }, items: items,
+            if !level.packages.isEmpty { kept = (level.packages + kept).sorted { $0.size > $1.size } }
+            let total = level.files.count + level.packages.count
+            if total > keep + 1 {
+                kept = Array(kept.prefix(keep))
+                let all = level.files.reduce(0) { $0 + $1.size } + level.packages.reduce(0) { $0 + $1.size }
+                kept.append(DiskNode(path: level.path, name: "", size: all - kept.reduce(0) { $0 + $1.size }, items: total - keep,
+                                     category: .smaller))
+            }
+            let children = (level.folders + kept).sorted { $0.size > $1.size }
+            return DiskNode(path: level.path, name: level.name, size: children.reduce(0) { $0 + $1.size }, items: level.items,
                             category: .folder, children: children)
         }
 
-        mutating func count() {
+        private mutating func category(of name: String) -> DiskCategory {
+            guard let dot = name.lastIndex(of: "."), dot != name.startIndex else { return .other }
+            let ending = String(name[dot...])
+            if let known = categories[ending] { return known }
+            let found = DiskCategory.of(URL(filePath: "/x" + ending, directoryHint: .notDirectory))
+            categories[ending] = found
+            return found
+        }
+
+        /// The entry's own name: the end of its path.
+        private static func name(of entry: UnsafeMutablePointer<FTSENT>) -> String {
+            let length = Int(entry.pointee.fts_namelen)
+            let start = entry.pointee.fts_path.advanced(by: Int(entry.pointee.fts_pathlen) - length)
+            return String(decoding: UnsafeRawBufferPointer(start: start, count: length), as: UTF8.self)
+        }
+
+        private static func isPackage(_ path: String) -> Bool {
+            (try? URL(filePath: path, directoryHint: .isDirectory).resourceValues(forKeys: [.isPackageKey]))?.isPackage == true
+        }
+
+        private mutating func count(in level: inout Level) {
+            level.items += 1
             done.items += 1
             sinceReport += 1
             if sinceReport >= 2_000 {
