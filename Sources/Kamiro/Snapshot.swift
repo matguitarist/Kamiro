@@ -15,7 +15,7 @@ enum Snapshot {
     /// The pages, each a place in the sample tree (tools/seed-tree.sh).
     enum Page: String, CaseIterable {
         case browse, selected, details10k = "details-10k", addressEdit = "address-edit", accessDenied = "access-denied", empty
-        case cutDimmed = "cut-dimmed", rename, transferProgress = "transfer-progress", conflictSheet = "conflict-sheet"
+        case cutDimmed = "cut-dimmed", rename, renameItems = "rename-items", renameTaken = "rename-taken", transferProgress = "transfer-progress", conflictSheet = "conflict-sheet"
         case conflictNoTrash = "conflict-no-trash", deleteNoTrash = "delete-no-trash"
         case deleteConfirm = "delete-confirm", connectServer = "connect-server"
         case icons, columns
@@ -56,6 +56,8 @@ enum Snapshot {
             case .cutDimmed, .deleteConfirm, .deleteNoTrash:
                 browser.go(to: seed, select: [seed.appending(path: "Invoice 1.pdf"), seed.appending(path: "Invoice 2.pdf")])
             case .rename: browser.go(to: seed, select: [seed.appending(path: "notes.md")])
+            case .renameItems, .renameTaken:
+                browser.go(to: seed, select: Set([1, 2, 3, 10, 11, 20].map { seed.appending(path: "Track \($0).m4a") } + [seed.appending(path: "Song.m4a")]))
             case .transferProgress, .conflictSheet, .conflictNoTrash, .connectServer: browser.go(to: seed)
             case .icons:
                 browser.go(to: seed, select: [seed.appending(path: "Owl.jpg")])
@@ -150,6 +152,18 @@ enum Snapshot {
             switch self {
             case .cutDimmed: browser.cutSelection()
             case .rename: browser.beginRename()
+            case .renameItems:
+                browser.beginRename()
+                browser.renaming?.rules.find = "track"
+                browser.renaming?.rules.replacement = "Live in Montréal"
+                browser.renaming?.rules.number = .before
+                browser.renaming?.rules.digits = 2
+                try? await Task.sleep(for: .seconds(0.3))
+            case .renameTaken:
+                browser.beginRename()
+                browser.renaming?.rules.find = "Track 1"
+                browser.renaming?.rules.replacement = "Song"
+                try? await Task.sleep(for: .seconds(0.3))
             case .transferProgress: TransferCenter.shared.showSample()
             case .conflictSheet, .conflictNoTrash:
                 FileUndo.testTrash = self == .conflictNoTrash ? .missing : nil
@@ -174,6 +188,7 @@ enum Snapshot {
             switch self {
             case .cutDimmed: FileClipboard.shared.clearCut()
             case .rename: browser.details?.endRename()
+            case .renameItems, .renameTaken: browser.renaming = nil
             case .transferProgress: TransferCenter.shared.hideSample()
             case .conflictSheet, .conflictNoTrash:
                 browser.conflicts = []

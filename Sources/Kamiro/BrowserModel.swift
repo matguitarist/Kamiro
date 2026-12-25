@@ -135,6 +135,9 @@ final class BrowserModel {
     /// That question comes from Move to Trash, on a disk that has none.
     var deleteHasNoTrash = false
     var pendingExtension: ExtensionQuestion?
+    /// The Rename Items sheet, while it's open (S-064).
+    var renaming: RenameSession?
+    var renameFailure: RenameFailure?
     /// Shown when opening a broken symbolic link or symlink loop.
     var pendingSymlinkError: SymlinkAlert?
     /// The list, for the self-test (spring-loaded folders, rename).

@@ -55,14 +55,19 @@ public enum NameProblem: Error, Equatable, Sendable {
 }
 
 public enum NameCheck {
-    /// Checks a new name for `url`. nil when it can be used (or didn't change).
-    public static func problem(renaming url: URL, to newName: String) -> NameProblem? {
-        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// What's wrong with a name anywhere, whatever else is in its folder.
+    static func problem(with name: String) -> NameProblem? {
         if name.isEmpty { return .empty }
         if name.contains(":") { return .colon }
         // A path, not a name: it would move the item into another folder.
         if name.contains("/") { return .slash }
-        if name.utf8.count > 255 { return .tooLong }
+        return name.utf8.count > 255 ? .tooLong : nil
+    }
+
+    /// Checks a new name for `url`. nil when it can be used (or didn't change).
+    public static func problem(renaming url: URL, to newName: String) -> NameProblem? {
+        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let problem = problem(with: name) { return problem }
         if name == url.lastPathComponent { return nil }
         let target = url.deletingLastPathComponent().appending(path: name)
         // A change of case only ("notes" → "Notes") is the same file on most Mac disks.

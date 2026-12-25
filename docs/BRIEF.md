@@ -39,4 +39,4 @@ Keys: every Finder shortcut keeps its meaning; Explorer's are added where free (
 ## Not in version one
 - Remote servers, cloud accounts, folder sync (ForkLift's ground).
 - Dual pane and workspaces.
-- Batch rename, Gallery view, the Desktop (Finder keeps it).
+- Gallery view, the Desktop (Finder keeps it).

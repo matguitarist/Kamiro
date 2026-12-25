@@ -215,6 +215,7 @@ extension SelfTest {
             await menuSettings(browser: browser, seed: seed)
             await diskUsage(browser: browser, seed: seed)
             await safety(browser: browser, seed: seed)
+            await renameItems(browser: browser, seed: seed)
         }
     }
 

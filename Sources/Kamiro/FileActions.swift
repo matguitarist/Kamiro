@@ -54,6 +54,8 @@ enum FileUndo {
         var problems: [String] = []
         /// Items on a disk without a Trash.
         var noTrash: [URL] = []
+        /// Items a batch rename couldn't rename.
+        var notRenamed: RenameFailure?
 
         mutating func failed(_ what: String, _ error: any Error) { problems.append("\(what): \(error.localizedDescription)") }
     }
@@ -244,6 +246,7 @@ extension BrowserModel {
     // MARK: Rename (S-014)
 
     func beginRename() {
+        if selection.count > 1 { return beginRenamingItems() }
         guard let first = orderedSelection.first, !selectionHasAppFolder else { return }
         beginRename(first)
     }

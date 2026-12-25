@@ -48,6 +48,14 @@ struct ContentView: View {
         .sheet(isPresented: Binding { browser.connectShown } set: { browser.connectShown = $0 }) {
             ConnectServerSheet(browser: browser)
         }
+        .sheet(item: $browser.renaming) { session in
+            RenameItemsSheet(session: session) { browser.rename(session) }
+        }
+        .alert("\(browser.renameFailure?.count ?? 0) items couldn’t be renamed.", isPresented: renameFailureShown) {
+            Button("OK", role: .cancel) { browser.renameFailure = nil }
+        } message: {
+            Text(verbatim: browser.renameFailure?.message ?? "")
+        }
         .alert(deleteTitle, isPresented: deleteShown) {
             Button("Delete", role: .destructive) { browser.deleteImmediately() }
             Button("Cancel", role: .cancel) { browser.pendingDelete = nil }
@@ -101,6 +109,10 @@ extension ContentView {
 
     private var extensionShown: Binding<Bool> {
         Binding { browser.pendingExtension != nil } set: { _ in }
+    }
+
+    private var renameFailureShown: Binding<Bool> {
+        Binding { browser.renameFailure != nil } set: { if !$0 { browser.renameFailure = nil } }
     }
 
     private var symlinkErrorShown: Binding<Bool> {

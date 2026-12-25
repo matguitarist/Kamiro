@@ -658,9 +658,24 @@ UX:
 Status: done
 Built: File › Show Disk Usage (⌥⌘U) and Right-click › Show Disk Usage (on one folder, or on empty space for the folder on screen; Settings › Menu can hide it) open a window per folder. It measures in the background with a running count and Stop, the same way as Properties (size on disk, hard links once, hidden files, other apps' containers left out), staying on the folder's own disk. The map is a squarified treemap colored by kind (pictures, movies, music, documents, apps, archives, code, other), folders opened in place three levels deep when there's room; a folder's files past its 200 biggest fold into one “Smaller items” tile. Beside it, the folder's items biggest first. Click selects, double-click zooms in, the path bar and ⌘↑ zoom out, Measure Again keeps the folder on screen. Right-click a tile or row: Zoom In, Open (Open in Kamiro for folders), Show in Kamiro, Copy Path. The footer names the item under the pointer with its share of the folder.
 
+### S-064 Rename several items at once
+As the user, I select several items, choose Rename, and see every new name change as I type before anything is renamed.
+Depends: S-014, S-017
+Acceptance:
+- [unit] Rules add up (new name, find and replace, case, text before and after, date, number) and never change an extension; a name that's taken, empty, too long or has “:” or “/” is found; names that shift or swap are renamed, and undone, without replacing anything.
+- [self] Return on several items opens the sheet; one new name gets numbers; a taken name turns Rename off; Rename selects the renamed items; one Undo puts every name back; an item whose name was taken meanwhile keeps its own and an alert says so.
+- [snap] rename-items, rename-taken, light and dark.
+UX:
+- Flow: select items › Return, F2, File › Rename 3 Items… or right-click → the sheet, New Name focused → type, the list below follows → Return renames, the items stay selected → ⌘Z puts every name back; Escape cancels
+- Surface: a sheet (one short task that finishes or cancels)
+- States: nothing typed “No name changes yet. Extensions stay as they are.”; a problem in red on its row and beside the buttons, with Rename off; “2 items couldn’t be renamed.” when the disk refuses
+- Words: “Rename 3 Items…”, “New Name”, “Find”, “Replace with” / « Renommer 3 éléments… », « Nouveau nom », « Rechercher », « Remplacer par »
+- Access: every field has a label; a problem has an icon and its reason, not just the color
+Status: done
+Built: Rename on several items opens a sheet whose rules add up: a new name for all (numbers come on by themselves), find and replace (any case), text before and after, case (lowercase, UPPERCASE, Title Case, kebab-case, snake_case), the created or modified date before the name, and a number before or after with a start and leading zeros. Items are numbered in the list's order. The preview marks names that can't be used and never touches the disk. Names that swap go through a hidden name for a moment. Works in search results too, across folders.
+
 ## Later
 - Dual pane (side-by-side folders in one tab), with F5 copy / F6 move to the other pane.
-- Batch rename with a live preview; rules from PowerClick (prefix, suffix, case, sequence, date).
 - Gallery view.
 - Workspaces (saved sets of tabs).
 - Browse inside archives as folders.

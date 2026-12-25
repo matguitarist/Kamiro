@@ -10,6 +10,8 @@ final class MenuState: ObservableObject {
     @Published private(set) var canGoForward = false
     @Published private(set) var canGoUp = false
     @Published private(set) var hasSelection = false
+    /// File › Rename, or Rename 3 Items… (S-064).
+    @Published private(set) var renameTitle = String(localized: "Rename")
     /// File › Pin to Sidebar has a folder to pin (S-032).
     @Published private(set) var canPin = false
     /// File › Compress and Extract Here (S-035).
@@ -39,6 +41,7 @@ final class MenuState: ObservableObject {
         canGoForward = browser.history.canGoForward
         canGoUp = browser.canGoUp
         hasSelection = !browser.selection.isEmpty
+        renameTitle = browser.renameTitle
         canPin = !browser.pinTargets.isEmpty
         compressTitle = browser.compressTargets.isEmpty ? nil : browser.compressTitle
         canExtract = !browser.extractTargets.isEmpty
@@ -94,7 +97,7 @@ struct KamiroCommands: Commands {
             Button("New File from Clipboard") { menu.browser?.newFileFromClipboard() }
                 .disabled(!menu.isReady)
             Divider()
-            Button("Rename") { menu.browser?.beginRename() }
+            Button(menu.renameTitle) { menu.browser?.beginRename() }
                 .disabled(!menu.hasSelection)
             Button("Duplicate") { menu.browser?.duplicateSelection() }
                 .keyboardShortcut("d")

@@ -211,6 +211,86 @@
         }
       }
     },
+    "%lld items couldn’t be renamed.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item couldn’t be renamed."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items couldn’t be renamed."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld élément n’a pas pu être renommé."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld éléments n’ont pas pu être renommés."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld names will change": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld name will change"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld names will change"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nom changera"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld noms changeront"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld selected": {
       "localizations": {
         "en": {
@@ -391,12 +471,42 @@
         }
       }
     },
+    "Add:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter :"
+          }
+        }
+      }
+    },
     "Added": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajout"
+          }
+        }
+      }
+    },
+    "After the name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le nom"
+          }
+        }
+      }
+    },
+    "After the Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le nom"
           }
         }
       }
@@ -731,6 +841,26 @@
         }
       }
     },
+    "Before the name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant le nom"
+          }
+        }
+      }
+    },
+    "Before the Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant le nom"
+          }
+        }
+      }
+    },
     "Blue": {
       "localizations": {
         "fr": {
@@ -767,6 +897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Capacité"
+          }
+        }
+      }
+    },
+    "Case:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casse :"
           }
         }
       }
@@ -1341,6 +1481,16 @@
         }
       }
     },
+    "Current Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom actuel"
+          }
+        }
+      }
+    },
     "Cut": {
       "localizations": {
         "fr": {
@@ -1397,6 +1547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date de modification"
+          }
+        }
+      }
+    },
+    "Date:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date :"
           }
         }
       }
@@ -1487,6 +1647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Détails"
+          }
+        }
+      }
+    },
+    "Digits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiffres"
           }
         }
       }
@@ -1847,6 +2017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher"
+          }
+        }
+      }
+    },
+    "Find:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher :"
           }
         }
       }
@@ -2341,12 +2521,32 @@
         }
       }
     },
+    "Keep As Is": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inchangée"
+          }
+        }
+      }
+    },
     "Keep Both": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Garder les deux"
+          }
+        }
+      }
+    },
+    "Keep the current names": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder les noms actuels"
           }
         }
       }
@@ -2477,6 +2677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cherche une nouvelle version sur GitHub une fois par jour. Dernière recherche %@."
+          }
+        }
+      }
+    },
+    "lowercase": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "minuscules"
           }
         }
       }
@@ -2841,6 +3051,26 @@
         }
       }
     },
+    "New Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau nom"
+          }
+        }
+      }
+    },
+    "New Name:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau nom :"
+          }
+        }
+      }
+    },
     "New Tab": {
       "localizations": {
         "fr": {
@@ -2941,6 +3171,16 @@
         }
       }
     },
+    "No name changes yet. Extensions stay as they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun nom ne change pour l’instant. Les extensions restent les mêmes."
+          }
+        }
+      }
+    },
     "None": {
       "localizations": {
         "fr": {
@@ -2971,12 +3211,42 @@
         }
       }
     },
+    "Nothing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien"
+          }
+        }
+      }
+    },
     "Nothing Is Tagged “%@”": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aucun élément n’a le tag « %@ »"
+          }
+        }
+      }
+    },
+    "Number": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro"
+          }
+        }
+      }
+    },
+    "Number:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro :"
           }
         }
       }
@@ -3581,6 +3851,26 @@
         }
       }
     },
+    "Rename %lld Items": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer %lld éléments"
+          }
+        }
+      }
+    },
+    "Rename %lld Items…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer %lld éléments…"
+          }
+        }
+      }
+    },
     "Rename Disk": {
       "localizations": {
         "fr": {
@@ -3607,6 +3897,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remplacer"
+          }
+        }
+      }
+    },
+    "Replace with": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer par"
+          }
+        }
+      }
+    },
+    "Replace with:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer par :"
           }
         }
       }
@@ -4061,6 +4371,26 @@
         }
       }
     },
+    "Start at": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer à"
+          }
+        }
+      }
+    },
+    "Start at:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer à :"
+          }
+        }
+      }
+    },
     "Stop": {
       "localizations": {
         "fr": {
@@ -4147,6 +4477,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Texte"
+          }
+        }
+      }
+    },
+    "Text after the name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte après le nom"
+          }
+        }
+      }
+    },
+    "Text before the name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte avant le nom"
+          }
+        }
+      }
+    },
+    "Text in the names": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte dans les noms"
           }
         }
       }
@@ -4321,6 +4681,16 @@
         }
       }
     },
+    "Title Case": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Majuscule À Chaque Mot"
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "fr": {
@@ -4437,6 +4807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envoi en cours"
+          }
+        }
+      }
+    },
+    "UPPERCASE": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MAJUSCULES"
           }
         }
       }

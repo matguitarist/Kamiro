@@ -26,6 +26,7 @@
 | Replace | Conflict answer: the item already there goes to the Trash | Overwrite | Remplacer |
 | Skip | Conflict answer: leave this item out | Ignore, pass | Ignorer |
 | Rename | Edit an item's name in place (Return or F2) | Edit name | Renommer |
+| Rename 3 Items… | The sheet that renames several items by rules, with a preview | Batch rename, bulk rename | Renommer 3 éléments… |
 | New Folder | Make "untitled folder" here (⇧⌘N) | Create folder | Nouveau dossier |
 | New File | Make a file from a template here | Create file, new document | Nouveau fichier |
 | Transfers | The toolbar popover with copies and moves under way | Jobs, queue, activity | Transferts |

@@ -138,7 +138,7 @@ extension BrowserModel {
             if shown.shows(.convert), let convert = convertMenuItem() { menu.addItem(convert) }
             group()
             if !locked {
-                if chosen.count == 1 { add(String(localized: "Rename"), "pencil") { [weak self] in self?.beginRename() } }
+                add(renameTitle, "pencil") { [weak self] in self?.beginRename() }
                 add(String(localized: "Move to Trash"), "trash") { [weak self] in self?.trashSelection() }
             }
             group()
