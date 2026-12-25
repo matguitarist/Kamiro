@@ -73,9 +73,13 @@ final class TransferCenter {
 
     private(set) var tasks: [TransferTask] = []
     var popoverShown = false
-    @ObservationIgnored private var running = 0
+    /// Every transfer still going, shown or not.
+    @ObservationIgnored private var live: [TransferTask] = []
+    /// A quit is waiting for the last transfer to finish or stop.
+    @ObservationIgnored private(set) var quitsWhenIdle = false
+    @ObservationIgnored var terminate: () -> Void = { NSApp.terminate(nil) }
 
-    var isIdle: Bool { running == 0 }
+    var isIdle: Bool { live.isEmpty }
     var fraction: Double {
         let live = tasks.filter { $0.state == .running }
         let total = live.reduce(Int64(0)) { $0 + $1.progress.totalBytes }
@@ -85,7 +89,7 @@ final class TransferCenter {
     func start(_ kind: TransferKind, sources: [URL], into destination: URL, browser: BrowserModel) {
         let task = TransferTask(kind: kind, count: sources.count, destination: destination)
         FolderHistory.record(destination)
-        running += 1
+        live.append(task)
         Task {
             try? await Task.sleep(for: .milliseconds(500))
             if task.state == .running { tasks.append(task) }
@@ -97,8 +101,8 @@ final class TransferCenter {
                 trash: FileUndo.trash, cancel: task.cancelFlag,
                 ask: { conflict in await browser.ask(conflict, kind: kind) },
                 progress: { throttle.send($0) })
-            running -= 1
             finish(task, outcome: outcome, kind: kind, browser: browser)
+            ended(task)
         }
     }
 
@@ -134,7 +138,7 @@ final class TransferCenter {
     func startJob(_ title: String, undoName: String, in folder: URL, browser: BrowserModel,
                   work: @escaping @Sendable (CancelFlag, _ progress: @escaping @Sendable (Double) -> Void) async throws -> URL) {
         let task = TransferTask(kind: .copy, count: 1, destination: folder, label: title)
-        running += 1
+        live.append(task)
         Task {
             try? await Task.sleep(for: .milliseconds(500))
             if task.state == .running { tasks.append(task) }
@@ -149,7 +153,6 @@ final class TransferCenter {
                 }
             }
             do { result = .success(try await work(cancel, progress)) } catch { result = .failure(error) }
-            running -= 1
             switch result {
             case .success(let made):
                 task.state = .done
@@ -163,6 +166,7 @@ final class TransferCenter {
                 Store.log.post(.error, "\(undoName) failed in \(folder.path): \(error.localizedDescription)", source: "Archive")
                 NSSound.beep()
             }
+            ended(task)
             let failed = if case .failed = task.state { true } else { false }
             try? await Task.sleep(for: .seconds(failed ? 10 : 2))
             tasks.removeAll { $0.id == task.id }
@@ -170,9 +174,47 @@ final class TransferCenter {
         }
     }
 
-    /// For the self-test: wait until every transfer has finished.
+    // MARK: Quitting while transfers run
+
+    enum QuitChoice { case finish, stop, cancel }
+
+    /// What macOS is told after the quit question. Finishing and stopping both refuse this quit
+    /// and quit for real once every transfer has ended and cleaned up: answering .terminateLater
+    /// hangs when the quit came from the main queue, which the transfers need to end.
+    func quit(_ choice: QuitChoice) -> NSApplication.TerminateReply {
+        quitsWhenIdle = false
+        if choice == .cancel { return .terminateCancel }
+        // They finished while the question was up.
+        if isIdle { return .terminateNow }
+        // With Finish the windows keep working meanwhile: a name conflict can still be answered.
+        quitsWhenIdle = true
+        if choice == .stop {
+            live.forEach { $0.cancel() }
+            BrowserModel.open.flatMap(\.conflicts).forEach { $0.answer(ConflictAnswer(.stop)) }
+        }
+        return .terminateCancel
+    }
+
+    private func ended(_ task: TransferTask) {
+        live.removeAll { $0 === task }
+        guard quitsWhenIdle else { return }
+        // The app is about to go, and its list of transfers with it: say what went wrong first.
+        if case .failed(let message) = task.state {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = task.title
+            alert.informativeText = message
+            alert.runModal()
+        }
+        if isIdle, quitsWhenIdle {
+            quitsWhenIdle = false
+            terminate()
+        }
+    }
+
+    /// Wait until every transfer has finished.
     func waitUntilIdle() async {
-        while running > 0 { try? await Task.sleep(for: .milliseconds(50)) }
+        while !isIdle { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
     /// For snapshots: two transfers part way, with the popover open.
@@ -294,14 +336,18 @@ private struct TransferRow: View {
 
 /// A pasted or dropped item whose name is taken where it goes (S-013).
 struct ConflictQuestion: Identifiable {
-    let id = UUID()
+    let id: UUID
     let conflict: Conflict
     let kind: TransferKind
     let answer: (ConflictAnswer) -> Void
     let source: FileItem?
     let existing: FileItem?
+    /// The disk has no Trash for the item already there.
+    let deletesExisting: Bool
 
-    init(conflict: Conflict, kind: TransferKind, answer: @escaping (ConflictAnswer) -> Void) {
+    init(id: UUID = UUID(), conflict: Conflict, kind: TransferKind, answer: @escaping (ConflictAnswer) -> Void) {
+        self.id = id
+        deletesExisting = !FileUndo.trash.isAvailable(at: conflict.existing)
         self.conflict = conflict
         self.kind = kind
         self.answer = answer
@@ -329,6 +375,11 @@ struct ConflictSheet: View {
                 FileSummary(title: "Already there", item: question.existing)
                 FileSummary(title: question.kind == .copy ? "Copying" : "Moving", item: question.source)
             }
+            if question.deletesExisting {
+                Label("This disk has no Trash: Replace deletes the item already there.", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if question.conflict.remaining > 0 {
                 Toggle("Apply to All (\(question.conflict.remaining + 1) items)", isOn: $applyToAll)
                     .toggleStyle(.checkbox)
@@ -339,7 +390,7 @@ struct ConflictSheet: View {
                 Spacer()
                 Button("Skip") { reply(.skip) }
                 Button("Replace") { reply(.replace) }
-                    .help("The item already there goes to the Trash")
+                    .help(question.deletesExisting ? "The item already there is deleted for good" : "The item already there goes to the Trash")
                 Button("Keep Both") { reply(.keepBoth) }
                     .keyboardShortcut(.defaultAction)
             }

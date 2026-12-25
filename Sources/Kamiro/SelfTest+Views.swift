@@ -340,6 +340,11 @@ extension SelfTest {
         check("sorting by size puts the biggest folder first", folders.first == "Photos"
               && folders.firstIndex(of: "Projects") ?? 0 < folders.firstIndex(of: "Empty") ?? 0, "\(folders)")
 
+        browser.refresh()
+        await browser.waitUntilLoaded()
+        let again = browser.items.filter(\.isFolder).map(\.name)
+        check("…and a refresh keeps that order", again == folders, "\(again)")
+
         try? Data(repeating: 9, count: 2_000_000).write(to: url("Photos/Big.raw"))
         for _ in 0..<80 where (browser.folderSizes[url("Photos")] ?? 0) < (measured ?? 0) + 2_000_000 { await pause(0.1) }
         check("a folder's size follows changes made inside it", (browser.folderSizes[url("Photos")] ?? 0) >= (measured ?? 0) + 2_000_000,

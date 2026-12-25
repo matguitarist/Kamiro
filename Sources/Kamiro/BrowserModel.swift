@@ -127,6 +127,8 @@ final class BrowserModel {
     var connectShown = false
     /// Items waiting for "Delete Immediately?".
     var pendingDelete: [URL]?
+    /// That question comes from Move to Trash, on a disk that has none.
+    var deleteHasNoTrash = false
     var pendingExtension: ExtensionQuestion?
     /// Shown when opening a broken symbolic link or symlink loop.
     var pendingSymlinkError: SymlinkAlert?
@@ -175,6 +177,30 @@ final class BrowserModel {
         // Refresh open windows once Full Disk Access is granted so denied folders open and sizes measure.
         accessWatch = NotificationCenter.default.addObserver(forName: FullDiskAccessStore.grantedNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
+        }
+    }
+
+    // MARK: Its window
+
+    private static let known = NSHashTable<BrowserModel>.weakObjects()
+    /// The browsers whose window is open, to ask about a transfer started in one that closed.
+    static var open: [BrowserModel] { known.allObjects.filter(\.isOpen) }
+    @ObservationIgnored private(set) var isOpen = false
+
+    func windowOpened() {
+        Self.known.add(self)
+        isOpen = true
+    }
+
+    /// Conflicts still waiting here are asked in another window; with none left, both items are kept.
+    func windowClosed() {
+        isOpen = false
+        let waiting = conflicts
+        conflicts = []
+        if let other = Self.open.first {
+            other.conflicts += waiting
+        } else {
+            waiting.forEach { $0.answer(ConflictAnswer(.keepBoth)) }
         }
     }
 
@@ -467,8 +493,11 @@ final class BrowserModel {
         let hidden = HiddenFiles.shown
         // Test runs look for tags in the test tree, which Spotlight doesn't index.
         let tagRoot = Store.isOverridden ? Store.seedFolder : nil
+        // A refresh sorts with the folder sizes known so far; a folder just opened has none.
+        let measured = folderSizes
+        let measuredVersion = sizesVersion
         let reading = Task.detached(priority: .userInitiated) {
-            await Self.read(folder, order: order, showHidden: hidden, tagRoot: tagRoot)
+            await Self.read(folder, order: order, sizes: measured, showHidden: hidden, tagRoot: tagRoot)
         }
         loadTask = Task {
             let spinner = Task {
@@ -484,6 +513,8 @@ final class BrowserModel {
                 setItems(list)
                 available = space
                 state = .ready
+                // Sizes that arrived during the read aren't in its order yet.
+                if order.key == .size, sizesVersion != measuredVersion { sortSoon() }
                 var kept = keep.intersection(list.map(\.url))
                 if !keepIDs.isEmpty {
                     kept.formUnion(list.filter { $0.fileID.map(keepIDs.contains) ?? false }.map(\.url))
@@ -517,7 +548,7 @@ final class BrowserModel {
     }
 
     @concurrent
-    nonisolated private static func read(_ folder: URL, order: ItemOrder, showHidden: Bool,
+    nonisolated private static func read(_ folder: URL, order: ItemOrder, sizes: [URL: Int64], showHidden: Bool,
                                          tagRoot: URL?) async -> Result<([FileItem], Int64?), FolderError> {
         if case .server(let server) = VirtualPlace(folder) {
             do {
@@ -533,7 +564,7 @@ final class BrowserModel {
             var list = try FolderReader.list(folder, showHidden: showHidden)
             // iCloud Drive shows each app's folder among its own, like the Finder (S-057).
             if folder.path == Cloud.drive.path { list += Cloud.appFolders(showHidden: showHidden) }
-            return .success((order.sorted(list), Volumes.availableSpace(at: folder)))
+            return .success((order.sorted(list, sizes: sizes), Volumes.availableSpace(at: folder)))
         } catch {
             return .failure(error)
         }

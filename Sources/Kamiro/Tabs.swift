@@ -55,16 +55,31 @@ enum Tabs {
     }
 }
 
-/// Puts this view's window into the tab group it was opened for.
+/// Puts this view's window into the tab group it was opened for, and tells its browser when
+/// the window opens and closes.
 struct TabJoiner: NSViewRepresentable {
-    func makeNSView(context: Context) -> JoinerView { JoinerView() }
+    let browser: BrowserModel
+
+    func makeNSView(context: Context) -> JoinerView {
+        let view = JoinerView()
+        view.browser = browser
+        return view
+    }
+
     func updateNSView(_ view: JoinerView, context: Context) {}
 
     final class JoinerView: NSView {
+        var browser: BrowserModel?
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             guard let window else { return }
-            MainActor.assumeIsolated { Tabs.adopt(window) }
+            NotificationCenter.default.removeObserver(self)
+            NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose), name: NSWindow.willCloseNotification, object: window)
+            browser?.windowOpened()
+            Tabs.adopt(window)
         }
+
+        @objc private func windowWillClose(_ notification: Notification) { browser?.windowClosed() }
     }
 }

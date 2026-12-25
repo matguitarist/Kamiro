@@ -16,6 +16,7 @@ enum Snapshot {
     enum Page: String, CaseIterable {
         case browse, selected, details10k = "details-10k", addressEdit = "address-edit", accessDenied = "access-denied", empty
         case cutDimmed = "cut-dimmed", rename, transferProgress = "transfer-progress", conflictSheet = "conflict-sheet"
+        case conflictNoTrash = "conflict-no-trash", deleteNoTrash = "delete-no-trash"
         case deleteConfirm = "delete-confirm", connectServer = "connect-server"
         case icons, columns
         case columnsMenu = "columns-menu"
@@ -52,10 +53,10 @@ enum Snapshot {
                 browser.beginEditingPath()
             case .accessDenied: browser.go(to: seed.appending(path: "Locked"))
             case .empty: browser.go(to: seed.appending(path: "Empty"))
-            case .cutDimmed, .deleteConfirm:
+            case .cutDimmed, .deleteConfirm, .deleteNoTrash:
                 browser.go(to: seed, select: [seed.appending(path: "Invoice 1.pdf"), seed.appending(path: "Invoice 2.pdf")])
             case .rename: browser.go(to: seed, select: [seed.appending(path: "notes.md")])
-            case .transferProgress, .conflictSheet, .connectServer: browser.go(to: seed)
+            case .transferProgress, .conflictSheet, .conflictNoTrash, .connectServer: browser.go(to: seed)
             case .icons:
                 browser.go(to: seed, select: [seed.appending(path: "Owl.jpg")])
                 browser.mode = .icons
@@ -150,10 +151,14 @@ enum Snapshot {
             case .cutDimmed: browser.cutSelection()
             case .rename: browser.beginRename()
             case .transferProgress: TransferCenter.shared.showSample()
-            case .conflictSheet:
+            case .conflictSheet, .conflictNoTrash:
+                FileUndo.testTrash = self == .conflictNoTrash ? .missing : nil
                 let conflict = Conflict(source: seed.appending(path: "notes.md"), existing: seed.appending(path: "Projects/notes.md"), remaining: 2)
                 browser.conflicts = [ConflictQuestion(conflict: conflict, kind: .copy) { _ in browser.conflicts = [] }]
             case .deleteConfirm: browser.askDeleteImmediately()
+            case .deleteNoTrash:
+                FileUndo.testTrash = .missing
+                browser.trashSelection()
             case .connectServer:
                 // Snapshots run on the test settings: these addresses never reach the real ones.
                 ServerHistory.recent = RecentServers(["smb://nas.local/Media", "afp://old-mac.local", "https://dav.example.com/files"])
@@ -169,8 +174,12 @@ enum Snapshot {
             case .cutDimmed: FileClipboard.shared.clearCut()
             case .rename: browser.details?.endRename()
             case .transferProgress: TransferCenter.shared.hideSample()
-            case .conflictSheet: browser.conflicts = []
-            case .deleteConfirm: browser.pendingDelete = nil
+            case .conflictSheet, .conflictNoTrash:
+                browser.conflicts = []
+                FileUndo.testTrash = nil
+            case .deleteConfirm, .deleteNoTrash:
+                browser.pendingDelete = nil
+                FileUndo.testTrash = nil
             case .connectServer:
                 browser.connectShown = false
                 ServerHistory.recent = RecentServers()

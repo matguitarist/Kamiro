@@ -41,7 +41,7 @@ struct ContentView: View {
         .toolbar(removing: .title)
         .toolbar { BrowserToolbar(model: browser) }
         .background(WindowObserver { MenuState.shared.activate(browser) })
-        .background(TabJoiner())
+        .background(TabJoiner(browser: browser))
         .sheet(item: conflictBinding) { question in
             ConflictSheet(question: question)
         }
@@ -52,7 +52,7 @@ struct ContentView: View {
             Button("Delete", role: .destructive) { browser.deleteImmediately() }
             Button("Cancel", role: .cancel) { browser.pendingDelete = nil }
         } message: {
-            Text("You can’t undo this action.")
+            Text(browser.deleteHasNoTrash ? "This disk has no Trash. You can’t undo this action." : "You can’t undo this action.")
         }
         .alert(browser.pendingExtension?.title ?? "", isPresented: extensionShown) {
             Button(browser.pendingExtension?.useTitle ?? "") { browser.answerExtension(use: true) }

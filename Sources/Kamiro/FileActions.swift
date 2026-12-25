@@ -45,8 +45,12 @@ enum FileUndo {
 
     /// Where trashed items go: the real Trash, or /tmp/Kamiro-trash in test runs.
     static var trash: TrashCan {
-        Store.isOverridden ? .folder(URL(filePath: "/tmp/Kamiro-trash")) : .system
+        if let testTrash { return testTrash }
+        return Store.isOverridden ? .folder(URL(filePath: "/tmp/Kamiro-trash")) : .system
     }
+
+    /// The self-test and snapshots act as on a disk without a Trash.
+    static var testTrash: TrashCan?
 
     static func record(_ change: FileChange, name: String) {
         guard !change.isEmpty else { return }
@@ -212,19 +216,28 @@ extension BrowserModel {
         let urls = orderedSelection
         guard !urls.isEmpty, !selectionHasAppFolder else { return }
         var moves: [FileMove] = []
+        var noTrash: [URL] = []
         for url in urls {
             do {
                 moves.append(FileMove(from: url, to: try FileUndo.trash.put(url)))
+            } catch is TrashCan.NoTrash {
+                noTrash.append(url)
             } catch {
                 fail("Couldn't move \(url.path) to the Trash", error)
             }
         }
         FileUndo.record(.trashed(moves), name: String(localized: "Move to Trash"))
         refresh()
+        // A server's share often has no Trash: offer to delete, like the Finder.
+        if !noTrash.isEmpty {
+            deleteHasNoTrash = true
+            pendingDelete = noTrash
+        }
     }
 
     func askDeleteImmediately() {
         guard !selection.isEmpty, !selectionHasAppFolder else { return }
+        deleteHasNoTrash = false
         pendingDelete = orderedSelection
     }
 
@@ -265,14 +278,16 @@ extension BrowserModel {
 
     // MARK: Conflicts (S-013)
 
-    /// Asks in this window's conflict sheet; questions from several transfers wait in line.
+    /// Asks in this window's conflict sheet; questions from several transfers wait in line. When
+    /// this window has closed another one asks, and with none open both items are kept.
     func ask(_ conflict: Conflict, kind: TransferKind) async -> ConflictAnswer {
-        await withCheckedContinuation { continuation in
-            let question = ConflictQuestion(conflict: conflict, kind: kind) { [weak self] answer in
-                self?.conflicts.removeAll { $0.conflict == conflict }
+        guard let host = isOpen ? self : Self.open.first else { return ConflictAnswer(.keepBoth) }
+        return await withCheckedContinuation { continuation in
+            let id = UUID()
+            host.conflicts.append(ConflictQuestion(id: id, conflict: conflict, kind: kind) { answer in
+                for browser in Self.open { browser.conflicts.removeAll { $0.id == id } }
                 continuation.resume(returning: answer)
-            }
-            conflicts.append(question)
+            })
         }
     }
 

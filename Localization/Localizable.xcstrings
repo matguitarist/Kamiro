@@ -2191,6 +2191,16 @@
         }
       }
     },
+    "If you stop now, the items already done stay, and nothing half-copied is left behind.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous arrêtez maintenant, les éléments déjà terminés restent en place et rien ne reste à moitié copié."
+          }
+        }
+      }
+    },
     "Images": {
       "localizations": {
         "fr": {
@@ -2307,6 +2317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kamiro n’a pas pu modifier cet élément : %@"
+          }
+        }
+      }
+    },
+    "Kamiro is still working on your files.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamiro travaille encore sur vos fichiers."
           }
         }
       }
@@ -2737,6 +2757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom sans extension"
+          }
+        }
+      }
+    },
+    "Names can’t contain “/”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les noms ne peuvent pas contenir « / »."
           }
         }
       }
@@ -3401,6 +3431,16 @@
         }
       }
     },
+    "Quit When Finished": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter une fois terminé"
+          }
+        }
+      }
+    },
     "Quit apps that use it, then try again.": {
       "localizations": {
         "fr": {
@@ -4021,6 +4061,16 @@
         }
       }
     },
+    "Stop and Quit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter et quitter"
+          }
+        }
+      }
+    },
     "Stop this transfer; nothing half-copied stays behind": {
       "localizations": {
         "fr": {
@@ -4101,6 +4151,16 @@
         }
       }
     },
+    "The item already there is deleted for good": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’élément déjà présent est supprimé définitivement"
+          }
+        }
+      }
+    },
     "The kamiro command in %@ opens another copy of Kamiro.": {
       "localizations": {
         "fr": {
@@ -4167,6 +4227,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cette année"
+          }
+        }
+      }
+    },
+    "This disk has no Trash. You can’t undo this action.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque n’a pas de corbeille. Vous ne pourrez pas annuler cette action."
+          }
+        }
+      }
+    },
+    "This disk has no Trash: Replace deletes the item already there.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce disque n’a pas de corbeille : Remplacer supprime l’élément déjà présent."
           }
         }
       }

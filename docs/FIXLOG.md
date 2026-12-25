@@ -1,5 +1,42 @@
 # Kamiro fix log
 
+## 2026-12-24 Quitting during a copy left half a file
+Symptom: closing the last window or pressing ⌘Q while files were being copied quit at once, in the middle of a file.
+Cause: applicationShouldTerminateAfterLastWindowClosed is true and nothing answered applicationShouldTerminate, so the process ended under copyfile. A name conflict asked in a window that had closed also waited forever.
+Fix: AppDelegate asks (Quit When Finished, Stop and Quit, Cancel) and TransferCenter.quit waits for every transfer to clean up; a conflict moves to another open window, and with none left both items are kept.
+A first version answered .terminateLater; a small test program hung on it when terminate came from a main-actor task, because the main queue the transfers need was busy. Both choices now answer .terminateCancel and quit again once idle.
+Rule: an app that writes files in the background answers applicationShouldTerminate, and doesn't use .terminateLater to wait for main-actor work. A question tied to a window needs an answer for when that window closes.
+
+## 2026-12-24 Move to Trash and Replace did nothing on a disk without a Trash
+Symptom: on a server's share, ⌘⌫ only beeped and Replace failed. Found by reading the code; the tests act out a disk without a Trash, no real share was used.
+Cause: FileManager.trashItem throws featureUnsupported there, and it was treated like any other error.
+Fix: TrashCan.put throws NoTrash; Move to Trash then offers Delete Immediately, and Replace sets the old item aside under a hidden name, deletes it once the new one is in place, and says so in the sheet.
+Rule: every use of the Trash has a path for a disk that has none, and it tells people the item will be gone for good.
+
+## 2026-12-24 Sorting by size fell back to names after a refresh
+Symptom: with folder sizes known, any change in the folder put its subfolders back in name order.
+Cause: BrowserModel.load sorted the new listing without the measured sizes, and no new size came to sort it again.
+Fix: the read gets the sizes known so far, and sorts again if some arrived meanwhile.
+Rule: every path that sorts a list passes the same inputs; a reload is one of them.
+
+## 2026-12-24 Undo stopped at the first item that couldn't go back
+Symptom: undoing a move of several items put some back, beeped, and left neither Undo nor Redo for them.
+Cause: FileChange.undo threw at the first error, so what it had already done was never recorded.
+Fix: undo goes on past an item that can't go back, reports it, and returns what it did for the Redo.
+Rule: a batch on disk returns what it did along with what failed, never only the error.
+
+## 2026-12-24 A Replace that failed or was stopped left nothing in place
+Symptom: the old file was in the Trash and the new one never arrived. Moving “b/b” over “b” sent both to the Trash.
+Cause: TransferEngine trashed the old item before the copy and never put it back; nothing checked that the new item was inside the old one.
+Fix: the old item goes back when the new one doesn't make it (SetAside), and an item can't replace itself or a folder it's in.
+Rule: whatever is moved out of the way comes back on every way out that isn't a success.
+
+## 2026-12-24 Renaming a file to “sub/name” moved it into another folder
+Symptom: a “/” typed in a name moved the file into that subfolder, with no warning.
+Cause: NameCheck refused “:” but not “/”, and URL.appending(path:) reads it as a path.
+Fix: NameProblem.slash, with its own message.
+Rule: text people type as a name is checked for “/” before it's appended to a URL.
+
 ## 2026-12-11 Relative directory symlinks wouldn’t open
 Symptom: Opening a valid relative directory symlink (`WoW -> wow-data`) showed “This folder isn’t there anymore.” instead of listing the target folder, and opening a broken symlink or symlink loop failed silently.
 Cause: `FileManager.default.contentsOfDirectory(at:)` does not follow a trailing symbolic link on macOS and fails with `ENOTDIR` (mapped to `FolderError.notFolder`). In addition, `IconCache` keyed file symlinks by extension alone, and `FolderSizes` / `PropertiesView` queued directory symlinks for folder-size measurement.

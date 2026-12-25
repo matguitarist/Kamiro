@@ -104,6 +104,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
+    /// Quitting, or closing the last window, while files are being copied asks first.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let center = TransferCenter.shared
+        guard !center.isIdle else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Kamiro is still working on your files.")
+        alert.informativeText = String(localized: "If you stop now, the items already done stay, and nothing half-copied is left behind.")
+        alert.addButton(withTitle: String(localized: "Quit When Finished"))
+        alert.addButton(withTitle: String(localized: "Stop and Quit"))
+        // Escape cancels in French too: AppKit only knows the English title.
+        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = String(UnicodeScalar(27))
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: return center.quit(.finish)
+        case .alertSecondButtonReturn: return center.quit(.stop)
+        default: return center.quit(.cancel)
+        }
+    }
+
     /// The log reaches its file before the app quits. AppTestKit sets a self-test's exit code itself.
     func applicationWillTerminate(_ notification: Notification) {
         Store.log.flushFile()

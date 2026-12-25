@@ -214,6 +214,7 @@ extension SelfTest {
             await viewsSettings(browser: browser, seed: seed)
             await menuSettings(browser: browser, seed: seed)
             await diskUsage(browser: browser, seed: seed)
+            await safety(browser: browser, seed: seed)
         }
     }
 
