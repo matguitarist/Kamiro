@@ -1,5 +1,12 @@
 # Kamiro fix log
 
+## 2026-12-24 The build installed an app with a broken signature
+
+Symptom: `./build.sh` said "installed … (signed: …)", but the app's signature didn't verify. After a branch switch it also stopped with "binary is older than …" though nothing was wrong.
+Cause: the script took the first certificate listed, which can be listed and still not sign, and hid codesign's failure with `|| true`. A branch switch gives sources new dates without anything to link, so the binary's date stays old.
+Fix: `build.sh` tries each certificate on a small file and uses the first that signs, stops when signing or verifying fails, and replaces the installed app only after that. When the binary is older than a source, it compiles the app's modules again before calling it a failure.
+Rule: Never hide a signing failure. Verify the finished app before it replaces the one that works.
+
 ## 2026-12-24 Quitting during a copy left half a file
 Symptom: closing the last window or pressing ⌘Q while files were being copied quit at once, in the middle of a file.
 Cause: applicationShouldTerminateAfterLastWindowClosed is true and nothing answered applicationShouldTerminate, so the process ended under copyfile. A name conflict asked in a window that had closed also waited forever.
