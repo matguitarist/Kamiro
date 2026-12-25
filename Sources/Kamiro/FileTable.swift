@@ -24,6 +24,13 @@ final class FileTable: NSTableView, QLPreviewPanelDataSource, QLPreviewPanelDele
         enclosingScrollView?.contentView.needsDisplay = true
     }
 
+    /// The stripes below the last item are a view AppKit adds. It keeps its old picture when it's
+    /// resized: a short folder after a long one had no stripes, or the light ones in dark mode.
+    override func didAddSubview(_ view: NSView) {
+        super.didAddSubview(view)
+        if !(view is NSTableRowView) { view.layerContentsRedrawPolicy = .duringViewResize }
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window != nil { coordinator?.update() }

@@ -1,5 +1,19 @@
 # Kamiro fix log
 
+## 2026-12-24 The empty rows below a short folder kept old stripes
+
+Symptom: going from a long folder to a short one with the keyboard in the address bar left the empty rows without stripes; after a switch from light to dark they were white.
+Cause: AppKit draws those stripes in a subview of the table that only redraws when asked, not when it's resized. Clicking in the list asks, so it went unseen. The fix of 2026-11-20 marked the table, not that view.
+Fix: `FileTable.didAddSubview` makes every view but the rows redraw when it's resized.
+Rule: When a view shows old content, find which view or layer draws it before marking its parents for redrawing.
+
+## 2026-12-24 Half of the Settings snapshots showed the main window
+
+Symptom: every other `settings-<tab>` picture was the browser window.
+Cause: `WindowShot.otherWindow` leaves out the front window by default. After the first picture that's Settings itself.
+Fix: `Snapshot.swift` names the browser window as the one to leave out.
+Rule: In a loop that brings windows to the front, say which window to leave out; don't rely on which is in front.
+
 ## 2026-12-24 Releasing always ended with "the feed doesn't show … yet"
 
 Symptom: `tools/release.sh` tried for 5 minutes, then warned that the feed didn't show the new version, though it did.

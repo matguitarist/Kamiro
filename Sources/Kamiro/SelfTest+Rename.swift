@@ -19,6 +19,10 @@ extension SelfTest {
         browser.go(to: folder)
         await browser.waitUntilLoaded()
 
+        let stripes = browser.details?.table?.subviews.filter { !($0 is NSTableRowView) } ?? []
+        check("the empty rows below a short folder are drawn again when it opens",
+              !stripes.isEmpty && stripes.allSatisfy { $0.layerContentsRedrawPolicy == .duringViewResize }, "\(stripes.count)")
+
         browser.selection = [folder.appending(path: "IMG_1.JPG").canonical]
         check("one item renames in place", browser.renameTitle == String(localized: "Rename"))
         browser.selection = Set(["IMG_1.JPG", "IMG_2.JPG", "IMG_10.JPG"].map { folder.appending(path: $0).canonical })
