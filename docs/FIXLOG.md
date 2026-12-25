@@ -1,5 +1,12 @@
 # Kamiro fix log
 
+## 2026-12-25 The top of the sidebar and of the page slid under the toolbar
+
+Symptom: without Full Disk Access, the window opened with the sidebar and the Home page cut off at the top, under the toolbar, and empty space below. The banner that caused it was out of sight too.
+Cause: the banner's text had `fixedSize(horizontal: false, vertical: true)`. NavigationSplitView asks its columns for their smallest size at almost no width; the text answered with one line per word, about 1,500 points, and the columns were laid out that tall, centered in a 770-point window. Test runs count as having access, so no snapshot showed the banner.
+Fix: `FullDiskAccessBanner` has no `fixedSize`; its text still wraps. The self-test compares the columns' height with the window's, and the `access-banner` snapshot shows the banner.
+Rule: Don't put `fixedSize(vertical: true)` on wrapping text in a window's columns, outside a scroll view: it becomes the window's smallest height. Give every state that test runs switch off (a missing permission, a banner) its own snapshot.
+
 ## 2026-12-24 The empty rows below a short folder kept old stripes
 
 Symptom: going from a long folder to a short one with the keyboard in the address bar left the empty rows without stripes; after a switch from light to dark they were white.

@@ -65,7 +65,28 @@ extension SelfTest {
         let items = NSApp.mainMenu?.items.compactMap(\.submenu).flatMap(\.items) ?? []
         check("Go › Home is ⇧⌘F", items.contains { $0.title == String(localized: "Home") && $0.keyEquivalent == "f"
               && $0.keyEquivalentModifierMask == [.command, .shift] })
+
+        // The banner once asked for a height taller than the window, which pushed the top of the
+        // sidebar and of the page out of sight.
+        let access = FullDiskAccessStore.shared
+        access.resetBanner()
+        access.testOverride = false
+        access.refresh()
+        try? await Task.sleep(for: .seconds(0.5))
+        let fit = windowFit()
+        check("the Full Disk Access banner leaves the sidebar and the page inside the window",
+              access.shouldShowBanner && fit.fits, fit.detail)
+        access.testOverride = nil
+        access.refresh()
         browser.goBack()
         await browser.waitUntilLoaded()
+    }
+
+    /// Whether the browser window's columns are as tall as the window, not taller.
+    private static func windowFit() -> (fits: Bool, detail: String) {
+        guard let content = NSApp.windows.first(where: { Tabs.isBrowser($0) && $0.isVisible })?.contentView else { return (false, "no window") }
+        func splits(in view: NSView) -> [NSView] { (view is NSSplitView ? [view] : []) + view.subviews.flatMap(splits) }
+        let heights = splits(in: content).map(\.frame.height)
+        return (!heights.isEmpty && heights.allSatisfy { $0 <= content.bounds.height }, "\(heights) in \(content.bounds.height)")
     }
 }

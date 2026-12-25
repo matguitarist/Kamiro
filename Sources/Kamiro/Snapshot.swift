@@ -26,6 +26,7 @@ enum Snapshot {
         case searchResults = "search-results"
         case tabs
         case home
+        case accessBanner = "access-banner"
         case icloud
         case icloudIcons = "icloud-icons"
         case diskUsage = "disk-usage"
@@ -113,6 +114,11 @@ enum Snapshot {
                 browser.filterText = "invoice"
             case .home:
                 PinStore.shared.pin([seed.appending(path: "Projects"), seed.appending(path: "Photos")])
+                browser.go(to: VirtualPlace.home.url)
+                try? await Task.sleep(for: .seconds(1))
+            case .accessBanner:
+                FullDiskAccessStore.shared.testOverride = false
+                FullDiskAccessStore.shared.refresh()
                 browser.go(to: VirtualPlace.home.url)
                 try? await Task.sleep(for: .seconds(1))
             case .icloud, .icloudIcons:
@@ -222,6 +228,11 @@ enum Snapshot {
             case .home:
                 Prefs.defaults.removeObject(forKey: Prefs.pins)
                 PinStore.shared.reload()
+                browser.go(to: Store.seedFolder)
+                await browser.waitUntilLoaded()
+            case .accessBanner:
+                FullDiskAccessStore.shared.testOverride = nil
+                FullDiskAccessStore.shared.refresh()
                 browser.go(to: Store.seedFolder)
                 await browser.waitUntilLoaded()
             case .tags:

@@ -107,7 +107,8 @@ struct FullDiskAccessBanner: View {
                 Text("Grant permission once to browse Desktop, Documents, Downloads, and drives without being asked for each folder.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    // No fixedSize: measured at no width, the text would ask for one line per word,
+                    // and the window's columns would grow taller than the window.
             }
             Spacer(minLength: Space.sm)
             Button("Open Settings…") { store.openSettings() }
