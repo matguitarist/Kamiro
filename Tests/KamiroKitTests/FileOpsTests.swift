@@ -154,6 +154,60 @@ private func names(_ folder: URL) -> Set<String> {
     #expect(outcome.placed.isEmpty && names(root.appending(path: "b")).count == 3)
 }
 
+private func text(_ url: URL) -> String? { try? String(contentsOf: url, encoding: .utf8) }
+
+@Test func aFailedReplacePutsTheOldItemBack() async throws {
+    for trashName in ["Trash", nil] {
+        let root = try scratch()
+        let trash = trashName.map { TrashCan.folder(root.appending(path: $0)) } ?? .missing
+        let new = root.appending(path: "a/notes.md"), old = root.appending(path: "b/notes.md")
+        try make(new, "new")
+        try make(old, "old")
+        // A source that can't be read makes the copy fail after the old item is out of the way.
+        #expect(chmod(new.path, 0) == 0)
+        let outcome = await TransferEngine.run(.copy, sources: [new], into: root.appending(path: "b"), trash: trash) { _ in ConflictAnswer(.replace) }
+        #expect(outcome.failures.count == 1 && outcome.change.isEmpty)
+        #expect(names(root.appending(path: "b")) == ["notes.md"] && text(old) == "old")
+    }
+}
+
+@Test func stoppingAReplacePutsTheOldItemBack() async throws {
+    let root = try scratch()
+    for n in 1...20 { try make(root.appending(path: "a/Big/file \(n).txt"), "new") }
+    try make(root.appending(path: "b/Big/old.txt"), "old")
+    let cancel = CancelFlag()
+    let outcome = await TransferEngine.run(.copy, sources: [root.appending(path: "a/Big")], into: root.appending(path: "b"),
+                                           trash: .folder(root.appending(path: "Trash")), cancel: cancel,
+                                           ask: { _ in ConflictAnswer(.replace) }, progress: { if $0.doneBytes > 0 { cancel.cancel() } })
+    #expect(outcome.cancelled && outcome.change.isEmpty)
+    #expect(names(root.appending(path: "b/Big")) == ["old.txt"])
+}
+
+@Test func anItemCantReplaceAFolderItsIn() async throws {
+    let root = try scratch()
+    let trash = TrashCan.folder(root.appending(path: "Trash"))
+    try make(root.appending(path: "b/b/inner.txt"))
+    try make(root.appending(path: "b/other.txt"))
+    for kind in [TransferKind.move, .copy] {
+        let outcome = await TransferEngine.run(kind, sources: [root.appending(path: "b/b")], into: root, trash: trash) { _ in ConflictAnswer(.replace) }
+        #expect(outcome.failures.count == 1 && outcome.placed.isEmpty)
+        #expect(exists(root.appending(path: "b/b/inner.txt")) && exists(root.appending(path: "b/other.txt")))
+    }
+    #expect(!exists(root.appending(path: "Trash")))
+}
+
+@Test func replaceWorksOnADiskWithoutATrash() async throws {
+    let root = try scratch()
+    try make(root.appending(path: "a/notes.md"), "new")
+    try make(root.appending(path: "b/notes.md"), "old")
+    let outcome = await TransferEngine.run(.copy, sources: [root.appending(path: "a/notes.md")], into: root.appending(path: "b"),
+                                           trash: .missing) { _ in ConflictAnswer(.replace) }
+    #expect(outcome.failures.isEmpty)
+    // Only the new item is left: the old one isn't kept under a hidden name.
+    #expect(names(root.appending(path: "b")) == ["notes.md"] && text(root.appending(path: "b/notes.md")) == "new")
+    #expect(throws: TrashCan.NoTrash.self) { try TrashCan.missing.put(root.appending(path: "a/notes.md")) }
+}
+
 // MARK: S-014
 
 @Test func namesAreCheckedBeforeRenaming() throws {
@@ -163,6 +217,9 @@ private func names(_ folder: URL) -> Set<String> {
     try make(root.appending(path: "other.md"))
     #expect(NameCheck.problem(renaming: notes, to: "  ") == .empty)
     #expect(NameCheck.problem(renaming: notes, to: "a:b.md") == .colon)
+    // "sub/a.md" is a path: renaming to it moved the file into "sub".
+    #expect(NameCheck.problem(renaming: notes, to: "sub/a.md") == .slash)
+    #expect(NameCheck.problem(renaming: notes, to: "../a.md") == .slash)
     #expect(NameCheck.problem(renaming: notes, to: String(repeating: "a", count: 256)) == .tooLong)
     #expect(NameCheck.problem(renaming: notes, to: "other.md") == .taken)
     #expect(NameCheck.problem(renaming: notes, to: "Notes.md") == nil)
@@ -204,24 +261,24 @@ private func names(_ folder: URL) -> Set<String> {
     // Trash, then undo puts it back, redo trashes it again.
     let trashed = FileChange.trashed([FileMove(from: a, to: try trash.put(a))])
     #expect(!exists(a))
-    let putBack = try trashed.undo(trash: trash)
+    let putBack = trashed.undo(trash: trash) { Issue.record($0) }
     #expect(exists(a))
-    _ = try putBack.undo(trash: trash)
+    _ = putBack.undo(trash: trash) { Issue.record($0) }
     #expect(!exists(a))
-    _ = try FileChange.trashed([FileMove(from: a, to: root.appending(path: "Trash/a.txt"))]).undo(trash: trash)
+    _ = FileChange.trashed([FileMove(from: a, to: root.appending(path: "Trash/a.txt"))]).undo(trash: trash) { Issue.record($0) }
 
     // Rename.
     let b = root.appending(path: "b.txt")
     try FileManager.default.moveItem(at: a, to: b)
-    let redo = try FileChange.moved([FileMove(from: a, to: b)]).undo(trash: trash)
+    let redo = FileChange.moved([FileMove(from: a, to: b)]).undo(trash: trash) { Issue.record($0) }
     #expect(exists(a) && !exists(b))
-    _ = try redo.undo(trash: trash)
+    _ = redo.undo(trash: trash) { Issue.record($0) }
     #expect(exists(b) && !exists(a))
 
     // New item: undo trashes it.
     let folder = root.appending(path: "untitled folder")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    _ = try FileChange.made([folder]).undo(trash: trash)
+    _ = FileChange.made([folder]).undo(trash: trash) { Issue.record($0) }
     #expect(!exists(folder))
 }
 
@@ -233,11 +290,26 @@ private func names(_ folder: URL) -> Set<String> {
     let outcome = await TransferEngine.run(.move, sources: ["1.txt", "2.txt", "3.txt"].map { root.appending(path: "a/\($0)") },
                                            into: root.appending(path: "b"), trash: trash) { _ in ConflictAnswer(.replace) }
     #expect(names(root.appending(path: "a")).isEmpty)
-    let redo = try outcome.change.undo(trash: trash)
+    let redo = outcome.change.undo(trash: trash) { Issue.record($0) }
     #expect(names(root.appending(path: "a")) == ["1.txt", "2.txt", "3.txt"])
     #expect(try String(contentsOf: root.appending(path: "b/3.txt"), encoding: .utf8) == "old")
-    _ = try redo.undo(trash: trash)
+    _ = redo.undo(trash: trash) { Issue.record($0) }
     #expect(names(root.appending(path: "a")).isEmpty && names(root.appending(path: "b")).count == 3)
+}
+
+@Test func undoPutsBackWhatItCanAndRedoCoversIt() throws {
+    let root = try scratch()
+    let trash = TrashCan.folder(root.appending(path: "Trash"))
+    let moves = ["1.txt", "2.txt", "3.txt"].map { FileMove(from: root.appending(path: "a/\($0)"), to: root.appending(path: "b/\($0)")) }
+    for move in moves { try make(move.to) }
+    // Another file took 2's old place.
+    try make(root.appending(path: "a/2.txt"), "other")
+    var failures = 0
+    let redo = FileChange.moved(moves).undo(trash: trash) { _ in failures += 1 }
+    #expect(failures == 1)
+    #expect(names(root.appending(path: "a")) == ["1.txt", "2.txt", "3.txt"] && names(root.appending(path: "b")) == ["2.txt"])
+    _ = redo.undo(trash: trash) { Issue.record($0) }
+    #expect(names(root.appending(path: "b")) == ["1.txt", "2.txt", "3.txt"] && text(root.appending(path: "a/2.txt")) == "other")
 }
 
 // MARK: S-018

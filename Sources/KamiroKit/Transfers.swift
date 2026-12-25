@@ -109,6 +109,7 @@ public enum TransferEngine {
             let isFolder = (try? source.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
             let name = source.lastPathComponent
             var target = destination.appending(path: name)
+            var aside: SetAside?
             state.current = name
             progress(state)
             defer {
@@ -140,8 +141,12 @@ public enum TransferEngine {
                 case .keepBoth:
                     target = destination.appending(path: Naming.numbered(name, isFolder: isFolder, in: destination))
                 case .replace:
+                    guard !holds(target, source) else {
+                        outcome.failures.append("\(name): an item can't replace itself or a folder it's in")
+                        continue
+                    }
                     do {
-                        replaced.append(FileMove(from: target, to: try trash.put(target)))
+                        aside = try trash.setAside(target)
                     } catch {
                         outcome.failures.append("\(name): \(error.localizedDescription)")
                         continue
@@ -168,22 +173,58 @@ public enum TransferEngine {
                         throw error
                     }
                     if kind == .move {
-                        try files.removeItem(at: source)
-                        moves.append(FileMove(from: source, to: target))
+                        do {
+                            try files.removeItem(at: source)
+                            moves.append(FileMove(from: source, to: target))
+                        } catch {
+                            // The copy is whole and the source may not be anymore: the copy stays.
+                            made.append(target.canonical)
+                            outcome.failures.append("\(name): \(error.localizedDescription)")
+                        }
                     } else {
                         made.append(target.canonical)
                     }
                 }
                 outcome.placed.append(target.canonical)
-            } catch is CancellationError {
-                outcome.cancelled = true
-                break
+                if let aside {
+                    if aside.isTrashed { replaced.append(aside.move) }
+                    do { try aside.finish() } catch { outcome.failures.append("\(name): \(error.localizedDescription)") }
+                }
             } catch {
+                // Nothing took its place: the item already there goes back.
+                if let aside {
+                    do {
+                        try aside.putBack()
+                    } catch {
+                        outcome.failures.append("\(name): \(error.localizedDescription)")
+                        if aside.isTrashed { replaced.append(aside.move) }
+                    }
+                }
+                if error is CancellationError {
+                    outcome.cancelled = true
+                    break
+                }
                 outcome.failures.append("\(name): \(error.localizedDescription)")
             }
         }
         outcome.change = .batch([.trashed(replaced), .moved(moves), .made(made)].filter { !$0.isEmpty })
         return outcome
+    }
+
+    /// Whether `folder` is `item` or a folder it's in, at any depth, whatever the spelling (case,
+    /// symbolic links): replacing it would take `item` away too.
+    static func holds(_ folder: URL, _ item: URL) -> Bool {
+        func id(_ url: URL) -> NSObject? {
+            (try? url.resourceValues(forKeys: [.fileResourceIdentifierKey]))?.fileResourceIdentifier as? NSObject
+        }
+        let wanted = id(folder)
+        var url = item
+        while url.pathComponents.count > 1 {
+            if url.path == folder.path { return true }
+            if let wanted, wanted.isEqual(id(url)) { return true }
+            url.deleteLastPathComponent()
+        }
+        return false
     }
 }
 

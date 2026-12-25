@@ -49,7 +49,7 @@ public enum Naming {
 
 /// Why a new name can't be used.
 public enum NameProblem: Error, Equatable, Sendable {
-    case empty, colon, tooLong
+    case empty, colon, slash, tooLong
     /// Another item in the folder has this name.
     case taken
 }
@@ -60,6 +60,8 @@ public enum NameCheck {
         let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.isEmpty { return .empty }
         if name.contains(":") { return .colon }
+        // A path, not a name: it would move the item into another folder.
+        if name.contains("/") { return .slash }
         if name.utf8.count > 255 { return .tooLong }
         if name == url.lastPathComponent { return nil }
         let target = url.deletingLastPathComponent().appending(path: name)

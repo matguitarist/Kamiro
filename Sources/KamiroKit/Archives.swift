@@ -53,8 +53,14 @@ public enum Archive {
         }
         if cancel.isCancelled { throw CancellationError() }
         let destination = target ?? folder.appending(path: name(for: sources, in: folder, several: several))
-        if target != nil, FileManager.default.fileExists(atPath: destination.path) { _ = try trash.put(destination) }
-        try FileManager.default.moveItem(at: archive, to: destination)
+        let aside = target != nil && FileManager.default.fileExists(atPath: destination.path) ? try trash.setAside(destination) : nil
+        do {
+            try FileManager.default.moveItem(at: archive, to: destination)
+        } catch {
+            try? aside?.putBack()
+            throw error
+        }
+        try? aside?.finish()
         return destination.canonical
     }
 

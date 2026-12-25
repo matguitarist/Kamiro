@@ -58,12 +58,13 @@ enum FileUndo {
 
     /// Undoes `change`; registering its inverse while undoing makes it the Redo.
     private static func reverse(_ change: FileChange, name: String) {
-        do {
-            record(try change.undo(trash: trash), name: name)
-        } catch {
-            Store.log.post(.error, "Couldn't undo \(name): \(error.localizedDescription)", source: "Undo")
-            NSSound.beep()
+        var failed = false
+        let done = change.undo(trash: trash) { error in
+            failed = true
+            Store.log.post(.error, "Couldn't undo part of \(name): \(error.localizedDescription)", source: "Undo")
         }
+        record(done, name: name)
+        if failed { NSSound.beep() }
     }
 }
 
@@ -318,6 +319,7 @@ extension NameProblem {
         switch self {
         case .empty: String(localized: "Give the item a name.")
         case .colon: String(localized: "Names can’t contain “:”.")
+        case .slash: String(localized: "Names can’t contain “/”.")
         case .tooLong: String(localized: "This name is too long.")
         case .taken: String(localized: "The name “\(name)” is already taken. Choose a different name.")
         }
