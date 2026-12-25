@@ -95,8 +95,30 @@ extension SelfTest {
               "\(names()), idle \(center.isIdle), other windows \(BrowserModel.open.map { "\($0.folder.lastPathComponent) \($0.conflicts.count) \($0.details?.table?.window?.isVisible ?? false)" })")
         browser.windowOpened()
 
+        // A folder that changes faster than it can be read, as during a download of many files.
+        browser.go(to: seed.appending(path: "10k"))
+        await browser.waitUntilLoaded()
+        let arrival = seed.appending(path: "10k/arriving.txt")
+        try? Data("x".utf8).write(to: arrival)
+        var appeared = false
+        for _ in 0..<200 where !appeared {
+            browser.folderChanged()
+            try? await Task.sleep(for: .milliseconds(10))
+            appeared = browser.items.contains { $0.url == arrival.canonical }
+        }
+        check("a big folder shows new files while others keep arriving", appeared)
+        try? files.removeItem(at: arrival)
+
+        // A search that walks a big tree (test runs never ask Spotlight).
+        browser.go(to: VirtualPlace.search(Search(text: "finder", scope: URL(filePath: "/System/Library"))).url)
+        for _ in 0..<150 where !browser.isSearching { try? await Task.sleep(for: .milliseconds(100)) }
+        let early = browser.items.count
+        check("a long search shows what it has found so far", browser.isSearching && early > 0 && browser.state == .ready, "\(early)")
         browser.go(to: seed)
         await browser.waitUntilLoaded()
+        try? await Task.sleep(for: .seconds(0.7))
+        check("…and leaving it stops it", !browser.isSearching && browser.folder == seed.canonical && !browser.items.isEmpty
+              && browser.items.allSatisfy { $0.url.deletingLastPathComponent().canonical == seed.canonical })
         try? files.removeItem(at: seed.appending(path: "Safety"))
     }
 }

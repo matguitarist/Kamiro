@@ -3711,6 +3711,16 @@
         }
       }
     },
+    "Searching… %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche en cours… %@"
+          }
+        }
+      }
+    },
     "Searching “%@”": {
       "localizations": {
         "fr": {

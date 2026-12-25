@@ -1,10 +1,24 @@
 # Kamiro fix log
 
+## 2026-12-24 Searching a disk Spotlight doesn't index showed nothing
+
+Symptom: on a USB disk with indexing turned off, a search showed "Loading…" for minutes; in /tmp it found nothing, though the file was there.
+Cause: the search only asked Spotlight. Without an index Spotlight finds nothing, or reads the whole disk before it answers a synchronous query.
+Fix: `Search.isIndexed` asks Spotlight for a few of the folder's own items, for 1 s at most. When it doesn't know them, `Search.walk` reads the folder itself: results show as they're found, and leaving stops it.
+Rule: Don't assume Spotlight has an index. Give every query a time limit or another way, and show the results of slow work as they come.
+
+## 2026-12-24 A big folder didn't show new files while others kept arriving
+
+Symptom: during a download of many files, the list stayed as it was until they stopped.
+Cause: each change started the reading over (`refresh` cancels the load in progress), so a folder that takes longer to read than the time between two changes was never read to the end.
+Fix: `BrowserModel.folderChanged` lets the reading finish and reads again after a pause as long as the reading took.
+Rule: An event that repeats must not restart the work it asks for. Finish, then do it once more if something changed meanwhile.
+
 ## 2026-12-24 The build installed an app with a broken signature
 
 Symptom: `./build.sh` said "installed … (signed: …)", but the app's signature didn't verify. After a branch switch it also stopped with "binary is older than …" though nothing was wrong.
 Cause: the script took the first certificate listed, which can be listed and still not sign, and hid codesign's failure with `|| true`. A branch switch gives sources new dates without anything to link, so the binary's date stays old.
-Fix: `build.sh` tries each certificate on a small file and uses the first that signs, stops when signing or verifying fails, and replaces the installed app only after that. When the binary is older than a source, it compiles the app's modules again before calling it a failure.
+Fix: `build.sh` tries each certificate on a small file and uses the first that signs, stops when signing or verifying fails, and replaces the installed app only after that. It also stops when compiling fails; a binary that is only older than its sources is linked again.
 Rule: Never hide a signing failure. Verify the finished app before it replaces the one that works.
 
 ## 2026-12-24 Quitting during a copy left half a file

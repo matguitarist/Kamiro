@@ -186,6 +186,7 @@ struct StatusBar: View {
     /// In search results, the one selected item's folder follows the counts, as in the Finder.
     private var statusText: String {
         let counts = StatusText.make(model.counts)
+        if model.isSearching { return String(localized: "Searching… \(counts)") }
         guard model.isVirtual, model.selection.count == 1, let url = model.selection.first else { return counts }
         return String(localized: "\(counts) — in \(PathInput.display(url.deletingLastPathComponent()))")
     }

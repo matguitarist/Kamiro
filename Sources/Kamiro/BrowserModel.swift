@@ -57,6 +57,8 @@ final class BrowserModel {
     private(set) var state: LoadState = .loading
     /// Shown only when a folder takes more than half a second.
     private(set) var showsLoading = false
+    /// A search is still walking a disk; what it found so far shows.
+    private(set) var isSearching = false
     var order = ItemOrder() {
         didSet {
             guard order != oldValue else { return }
@@ -144,6 +146,12 @@ final class BrowserModel {
     /// What the load in progress is to select, kept for a refresh that cancels it.
     @ObservationIgnored private var pendingSelect: Set<URL>?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    /// The load in progress, or the last one.
+    @ObservationIgnored private var loadRun = 0
+    @ObservationIgnored private var isReading = false
+    /// The folder changed while it was being read: it's read again after a pause.
+    @ObservationIgnored private var changedMeanwhile = false
+    @ObservationIgnored private var rereadSoon: Task<Void, Never>?
     @ObservationIgnored private var remembered: [URL: Set<URL>] = [:]
     @ObservationIgnored private var started = false
     @ObservationIgnored nonisolated(unsafe) private var hiddenWatch: (any NSObjectProtocol)?
@@ -198,6 +206,7 @@ final class BrowserModel {
     /// Conflicts still waiting here are asked in another window; with none left, both items are kept.
     func windowClosed() {
         isOpen = false
+        if search != nil { loadTask?.cancel() }
         let waiting = conflicts
         conflicts = []
         if let other = Self.open.first {
@@ -467,6 +476,13 @@ final class BrowserModel {
     /// the same files by URL, or by file ID when one was renamed.
     private func load(select: Set<URL>?, clear: Bool = true) {
         loadTask?.cancel()
+        rereadSoon?.cancel()
+        rereadSoon = nil
+        loadRun += 1
+        let run = loadRun
+        isReading = true
+        changedMeanwhile = false
+        let started = ContinuousClock.now
         let folder = folder
         let order = order
         // A refresh that cancels a load meant to select something (the file Compress or Convert
@@ -499,18 +515,30 @@ final class BrowserModel {
         // Sorts with the folder sizes known so far, or from an earlier visit.
         let measured = folderSizes
         let measuredVersion = sizesVersion
+        // A new search shows what it finds as it goes; a refresh keeps the results until it's done.
+        let showsFound = state == .loading || isSearching
+        isSearching = false
+        let found: @Sendable ([FileItem]) -> Void = { [weak self] list in
+            Task { @MainActor in if showsFound { self?.showFound(list, run: run) } }
+        }
         let reading = Task.detached(priority: .userInitiated) {
-            await Self.read(folder, order: order, sizes: measured, showHidden: hidden, tagRoot: tagRoot)
+            await Self.read(folder, order: order, sizes: measured, showHidden: hidden, tagRoot: tagRoot, found: found)
         }
         loadTask = Task {
             let spinner = Task {
                 try? await Task.sleep(for: .milliseconds(500))
                 if !Task.isCancelled, state == .loading { showsLoading = true }
             }
-            let result = await reading.value
+            // Leaving stops a search's walk too.
+            let result = await withTaskCancellationHandler { await reading.value } onCancel: { reading.cancel() }
             spinner.cancel()
             guard !Task.isCancelled, folder == self.folder else { return }
+            isReading = false
             showsLoading = false
+            // What was selected among the first results stays selected.
+            let keep = isSearching ? keep.union(selection) : keep
+            isSearching = false
+            if changedMeanwhile { rereadLater(took: ContinuousClock.now - started) }
             switch result {
             case .success(let (list, space)):
                 // Something inside a file changed, or nothing did: a big list isn't built again.
@@ -552,7 +580,7 @@ final class BrowserModel {
 
     @concurrent
     nonisolated private static func read(_ folder: URL, order: ItemOrder, sizes: [URL: Int64], showHidden: Bool,
-                                         tagRoot: URL?) async -> Result<([FileItem], Int64?), FolderError> {
+                                         tagRoot: URL?, found: @Sendable ([FileItem]) -> Void) async -> Result<([FileItem], Int64?), FolderError> {
         if case .server(let server) = VirtualPlace(folder) {
             do {
                 return .success((order.sorted(try ShareList.items(on: server, mounted: Volumes.mounted())), nil))
@@ -561,7 +589,8 @@ final class BrowserModel {
             }
         }
         if let place = VirtualPlace(folder) {
-            return .success((order.sorted(place.items(showHidden: showHidden, root: tagRoot)), nil))
+            let items = place.items(showHidden: showHidden, root: tagRoot) { found(order.sorted($0)) }
+            return .success((order.sorted(items), nil))
         }
         do {
             var list = try FolderReader.list(folder, showHidden: showHidden)
@@ -666,8 +695,34 @@ final class BrowserModel {
     private func watch(_ folder: URL) {
         guard folder.isFileURL else { watcher = nil; return }
         watcher = FolderWatcher(folder: folder) { [weak self] in
-            Task { @MainActor in self?.refresh() }
+            Task { @MainActor in self?.folderChanged() }
         }
+    }
+
+    /// Something was added, removed or renamed here. While the folder is being read, starting over
+    /// each time would never end during a download of many files: it's read again once that's done.
+    func folderChanged() {
+        if isReading || rereadSoon != nil { changedMeanwhile = true } else { refresh() }
+    }
+
+    /// Reads the folder again after as long as the last read took, 5 s at most, so a big folder that
+    /// keeps changing isn't read without end.
+    private func rereadLater(took: Duration) {
+        rereadSoon = Task { [weak self] in
+            try? await Task.sleep(for: min(max(took, .milliseconds(100)), .seconds(5)))
+            guard !Task.isCancelled, let self else { return }
+            refresh()
+        }
+    }
+
+    /// The first results of a search still walking a disk.
+    private func showFound(_ list: [FileItem], run: Int) {
+        guard run == loadRun, isReading else { return }
+        isSearching = true
+        showsLoading = false
+        state = .ready
+        setItems(list)
+        publish()
     }
 
     private func publish() { MenuState.shared.refresh(self) }

@@ -74,7 +74,8 @@ public enum VirtualPlace: Hashable, Sendable {
 
     /// What's in the place. `root` limits a tag to one folder tree, walked instead of asking
     /// Spotlight: for trees Spotlight doesn't index, like the test tree in /tmp.
-    public func items(showHidden: Bool, root: URL? = nil) -> [FileItem] {
+    /// A search that has to walk a disk hands over what it has so far to `found`, now and then.
+    public func items(showHidden: Bool, root: URL? = nil, found: ([FileItem]) -> Void = { _ in }) -> [FileItem] {
         switch self {
         case .home:
             // The Home page draws itself; it has no list.
@@ -84,8 +85,15 @@ public enum VirtualPlace: Hashable, Sendable {
             return urls.compactMap(FolderReader.item(at:)).filter { showHidden || !$0.isHidden }
         case .search(let search):
             // Test runs walk the test tree, whatever the scope: Spotlight doesn't index /tmp.
-            let urls = root.map { search.walk(in: search.scope ?? $0) } ?? search.spotlight()
-            return urls.compactMap(FolderReader.item(at:)).filter { showHidden || !$0.isHidden }
+            guard let walked = root != nil ? search.scope ?? root : search.scope.flatMap({ Search.isIndexed($0) ? nil : $0 }) else {
+                return search.spotlight().compactMap(FolderReader.item(at:)).filter { showHidden || !$0.isHidden }
+            }
+            var items: [FileItem] = []
+            _ = search.walk(in: walked, showHidden: showHidden) { urls in
+                items += urls.compactMap(FolderReader.item(at:)).filter { showHidden || !$0.isHidden }
+                found(items)
+            }
+            return items
         case .server(let url):
             return (try? ShareList.items(on: url, mounted: Volumes.mounted())) ?? []
         }
@@ -198,18 +206,60 @@ public struct Search: Hashable, Sendable {
         }
     }
 
-    /// Walks a tree (folders Spotlight doesn't index).
-    public func walk(in root: URL, now: Date = .now) -> [URL] {
-        let keys: [URLResourceKey] = [.contentTypeKey, .contentModificationDateKey]
-        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys)
-        var found: [URL] = []
-        while let url = files?.nextObject() as? URL, found.count < Self.limit {
-            let values = try? url.resourceValues(forKeys: Set(keys))
-            if matches(name: url.lastPathComponent, contentType: values?.contentType, modified: values?.contentModificationDate, now: now) {
-                found.append(url.canonical)
-            }
+    /// Whether Spotlight knows what's in `folder`: whether it finds a few of its items by name.
+    /// Some folders aren't indexed (/tmp, /usr), nor are disks with indexing turned off. There
+    /// Spotlight finds nothing, or reads the whole disk before it answers: hence the time limit.
+    static func isIndexed(_ folder: URL) -> Bool {
+        let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { !$0.hasPrefix(".") }.prefix(5)
+        let text = names.map { name in
+            let escaped = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+                .replacingOccurrences(of: "*", with: "\\*")
+            return "kMDItemFSName == \"\(escaped)\""
+        }.joined(separator: " || ")
+        guard !names.isEmpty, let query = MDQueryCreate(kCFAllocatorDefault, text as CFString, nil, nil) else { return false }
+        MDQuerySetSearchScope(query, [folder.path] as CFArray, 0)
+        MDQuerySetMaxCount(query, 1)
+        guard MDQueryExecute(query, 0) else { return false }
+        defer { MDQueryStop(query) }
+        let end = ContinuousClock.now + .seconds(1)
+        while !MDQueryIsGatheringComplete(query), ContinuousClock.now < end {
+            CFRunLoopRunInMode(.defaultMode, 0.02, true)
         }
-        return found
+        // A disk without an index can give an item here too, read from the disk, but doesn't finish.
+        return MDQueryIsGatheringComplete(query) && MDQueryGetResultCount(query) > 0
+    }
+
+    /// Walks a tree (folders Spotlight doesn't index), leaving out what Spotlight does: what's
+    /// inside apps, and hidden folders unless hidden files show. A big disk takes minutes:
+    /// `found` gets the new results twice a second, and a cancelled task stops the walk.
+    public func walk(in root: URL, now: Date = .now, showHidden: Bool = true, found: ([URL]) -> Void = { _ in }) -> [URL] {
+        let keys: Set<URLResourceKey> = kind == .any && date == .any ? [] : [.contentTypeKey, .contentModificationDateKey]
+        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil,
+                                                   options: showHidden ? [.skipsPackageDescendants] : [.skipsPackageDescendants, .skipsHiddenFiles])
+        var all: [URL] = []
+        var sent = 0
+        var lastSent = ContinuousClock.now
+        func send() {
+            guard all.count > sent else { return }
+            found(Array(all[sent...]))
+            sent = all.count
+            lastSent = .now
+        }
+        while !Task.isCancelled, all.count < Self.limit, let url = files?.nextObject() as? URL {
+            let name = url.lastPathComponent
+            // Other apps' data: reading it makes macOS ask for permission.
+            if name.hasSuffix("Containers"), FolderSize.skipped.contains(url.canonical.path) { files?.skipDescendants() }
+            // The name first: the rest is read from the disk, and only for what's left.
+            if NameFilter.matches(name, text) {
+                let values = keys.isEmpty ? nil : try? url.resourceValues(forKeys: keys)
+                if matches(name: name, contentType: values?.contentType, modified: values?.contentModificationDate, now: now) {
+                    all.append(url.canonical)
+                }
+            }
+            if all.count > sent, ContinuousClock.now - lastSent >= .milliseconds(500) { send() }
+        }
+        send()
+        return all
     }
 }
 
