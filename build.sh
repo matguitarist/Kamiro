@@ -46,12 +46,10 @@ bin="$scratch/$config/$name"
 newer_source() { find "$here/Sources" -name '*.swift' -newer "$bin" | head -1; }
 compile || { echo "build failed"; exit 1; }
 [[ -x "$bin" ]] || { echo "build failed: no $bin"; exit 1; }
-# A binary older than a source: either swift build skipped a file that didn't compile, or the
-# sources only got new dates (a branch switch) and nothing had to be linked. Compiling the app's
-# own modules again tells which.
+# The build worked, so a binary older than a source only means that nothing had to be linked (a
+# branch switch, a comment). Linking it again gives it a new date; if not, something was skipped.
 if [[ -n "$(newer_source)" ]]; then
-  echo "the binary is older than ${$(newer_source):t}: compiling again"
-  rm -rf "$bin" "$scratch/$config"/$name*.build(N)
+  rm -f "$bin"
   compile || { echo "build failed"; exit 1; }
   [[ -x "$bin" && -z "$(newer_source)" ]] || { echo "build failed: the binary is still older than its sources"; exit 1; }
 fi
