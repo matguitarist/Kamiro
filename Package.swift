@@ -12,7 +12,7 @@ let package = Package(
         // Runs ffmpeg, cwebp, ImageMagick, smbutil and the like, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.5.0"),
         // Compress and Extract: zips checked for Zip Slip and made beside their target.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.1"),
         // Folder sizes, cloned copies, and symlink resolution.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.5.0"),
         // The self-test's and snapshots' plumbing: the /tmp guard, PASS and FAIL lines, captures.
