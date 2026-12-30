@@ -101,8 +101,9 @@ enum ToolConvert {
             return
         }
         let png = staging.appending(path: "picture.png")
-        try Converter.write([Converter.picture(input)], type: .png, to: png)
-        try await ToolRun.run(cwebp, webpArguments(png, out), cancel: cancel)
+        try Converter.write([Converter.picture(input)], type: .png, to: png, details: Converter.details(of: input))
+        // cwebp leaves out the date, camera, place and color profile unless asked.
+        try await ToolRun.run(cwebp, ["-metadata", "all"] + webpArguments(png, out), cancel: cancel)
     }
 
     static func webpArguments(_ input: URL, _ output: URL) -> [String] {

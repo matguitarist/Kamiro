@@ -225,7 +225,11 @@ extension SelfTest {
               browser.contextMenu(onItems: true).items.first { $0.title == t("Convert") }?.submenu?.items.map(\.title) == [t("Smaller for Email")])
         browser.convertSelection(to: .smaller)
         await TransferCenter.shared.waitUntilIdle()
-        let smaller = "Guide (\(t("smaller"))).pdf"
+        check("a PDF that can't get smaller makes no file", !exists("Guide (\(t("smaller"))).pdf"))
+        browser.selection = [url("Lotus.png")]
+        browser.convertSelection(to: .smaller)
+        await TransferCenter.shared.waitUntilIdle()
+        let smaller = "Lotus (\(t("smaller"))).jpg"
         check("Smaller for Email makes “\(smaller)”", exists(smaller))
         try? FileManager.default.removeItem(at: url(smaller))
         browser.selection = [url("notes.md")]

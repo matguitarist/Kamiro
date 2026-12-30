@@ -5122,6 +5122,16 @@
         }
       }
     },
+    "“%@” can’t be made smaller.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » ne peut pas être rendu plus léger."
+          }
+        }
+      }
+    },
     "“%@” can’t be opened because it points to itself in a loop.": {
       "localizations": {
         "fr": {

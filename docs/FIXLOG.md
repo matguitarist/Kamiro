@@ -1,5 +1,12 @@
 # Kamiro fix log
 
+## 2026-12-30 Converted photos lost their date, camera and place
+
+Symptom: a photo converted to HEIC, PNG or another format had no date taken, camera or location; WebP lost the color profile too. Smaller for Email could also make a file bigger than the original.
+Cause: `Converter` drew the picture and wrote only its pixels. The tests looked at the size and format of the result, never at what the file says. cwebp drops the details and the profile unless it gets `-metadata all`. Nothing compared the two sizes.
+Fix: `Converter.details` copies the source's metadata, without what describes its own pixels (orientation, dimensions, compression). Smaller for Email leaves out the place, since those files are sent to others, and makes nothing when the result isn't smaller. JPEG 2000 still has no details: macOS doesn't write them.
+Rule: A test of a conversion checks what must survive it (details, profile, orientation), not only that a file came out.
+
 ## 2026-12-25 The top of the sidebar and of the page slid under the toolbar
 
 Symptom: without Full Disk Access, the window opened with the sidebar and the Home page cut off at the top, under the toolbar, and empty space below. The banner that caused it was out of sight too.

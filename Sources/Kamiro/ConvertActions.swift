@@ -54,8 +54,12 @@ extension BrowserModel {
             TransferCenter.shared.startJob(String(localized: "Converting “\(source.lastPathComponent)” to \(conversion.title(forVideo: Media.kind(of: source) == .video))"),
                                            undoName: String(localized: "Convert"),
                                            in: source.deletingLastPathComponent(), browser: self) { cancel, progress in
-                try await Converter.convert(source, to: conversion, tools: tools, smallerWord: smaller, cancel: cancel,
-                                            progress: progress)
+                do {
+                    return try await Converter.convert(source, to: conversion, tools: tools, smallerWord: smaller, cancel: cancel,
+                                                       progress: progress)
+                } catch Converter.Failure.notSmaller(let name) {
+                    throw Converter.Failure.failed(String(localized: "“\(name)” can’t be made smaller."))
+                }
             }
         }
     }

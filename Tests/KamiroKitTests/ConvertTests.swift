@@ -124,6 +124,38 @@ private func video(in folder: URL) async throws -> URL {
     #expect(made.lastPathComponent == "big (smaller).jpg" && image?.width == 1600 && image?.height == 800)
 }
 
+@Test func convertedPhotosKeepTheirDetails() async throws {
+    let folder = try tempFolder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let source = try photo("photo.jpg", in: folder)
+    // Not JPEG 2000: macOS writes no photo details in it.
+    for conversion in [Conversion.heic, .png, .tiff, .avif] where conversion.isAvailable {
+        let found = PhotoDetails(try await Converter.convert(source, to: conversion))
+        #expect(found.date == "2024:01:02 03:04:05" && found.camera == "TestCam" && found.hasPlace, "\(conversion) \(found)")
+        // Drawn upright once, and not turned again by the old orientation.
+        #expect(found.orientation == 1 && found.width == 80 && found.height == 120, "\(conversion) \(found)")
+    }
+}
+
+@Test func smallerForEmailLeavesOutThePlace() async throws {
+    let folder = try tempFolder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let source = try photo("trip.jpg", in: folder, width: 2400, height: 1800)
+    #expect(PhotoDetails(source).hasPlace && PhotoDetails(source).city == "Montréal")
+    let found = PhotoDetails(try await Converter.convert(source, to: .smaller))
+    #expect(found.date == "2024:01:02 03:04:05" && found.camera == "TestCam", "\(found)")
+    #expect(!found.hasPlace && found.city == nil, "\(found)")
+    #expect(found.orientation == 1 && found.width == 1200 && found.height == 1600, "\(found)")
+}
+
+@Test func smallerForEmailNeverMakesABiggerFile() async throws {
+    let folder = try tempFolder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let source = try photo("tiny.jpg", in: folder, width: 400, height: 300, quality: 0.1)
+    await #expect(throws: Converter.Failure.notSmaller("tiny.jpg")) { try await Converter.convert(source, to: .smaller) }
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["tiny.jpg"])
+}
+
 @Test func videoConvertsWithAVFoundation() async throws {
     let folder = try tempFolder()
     defer { try? FileManager.default.removeItem(at: folder) }

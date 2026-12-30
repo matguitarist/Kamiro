@@ -64,10 +64,18 @@ private func installed(_ command: String) -> URL? {
     let made = try await Converter.convert(source, to: .webp, tools: ["cwebp": cwebp])
     #expect(made.lastPathComponent == "photo.webp")
     let args = lines(tools.appending(path: "cwebp.args"))
-    #expect(Array(args.prefix(4)) == ["-quiet", "-q", "90", "-mt"], "\(args)")
-    #expect(args.count == 7 && args[4].hasSuffix("/picture.png") && args[5] == "-o" && args[6].hasSuffix("/converted.webp"), "\(args)")
+    #expect(Array(args.prefix(6)) == ["-metadata", "all", "-quiet", "-q", "90", "-mt"], "\(args)")
+    #expect(args.count == 9 && args[6].hasSuffix("/picture.png") && args[7] == "-o" && args[8].hasSuffix("/converted.webp"), "\(args)")
     let again = try await Converter.convert(source, to: .webp, tools: ["cwebp": cwebp])
     #expect(again.lastPathComponent == "photo 2.webp")
+}
+
+@Test(.enabled(if: installed("cwebp") != nil)) func webpKeepsThePhotosDetails() async throws {
+    let folder = try tempFolder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let made = try await Converter.convert(try photo("photo.jpg", in: folder), to: .webp, tools: ["cwebp": installed("cwebp")!])
+    let found = PhotoDetails(made)
+    #expect(found.date == "2024:01:02 03:04:05" && found.camera == "TestCam" && found.hasPlace && found.profile == "Display P3", "\(found)")
 }
 
 @Test func anAnimatedGIFGoesThroughGif2webp() async throws {

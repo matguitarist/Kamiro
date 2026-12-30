@@ -223,11 +223,14 @@ public enum Conversion: String, CaseIterable, Sendable, Identifiable {
 public enum Converter {
     public enum Failure: Error, Equatable, LocalizedError {
         case unreadable(String)
+        /// Smaller for Email made nothing smaller than the original, so nothing was kept.
+        case notSmaller(String)
         case failed(String)
 
         public var errorDescription: String? {
             switch self {
             case .unreadable(let name): "Couldn't read “\(name)”."
+            case .notSmaller(let name): "“\(name)” can't be made smaller."
             case .failed(let message): message
             }
         }
@@ -278,9 +281,16 @@ public enum Converter {
             try await natively(input, to: conversion, out: out, cancel: cancel, progress: progress)
         }
         if cancel.isCancelled { throw CancellationError() }
+        if conversion == .smaller, let before = size(of: source), let after = size(of: out), after >= before {
+            throw Failure.notSmaller(source.lastPathComponent)
+        }
         let target = folder.appending(path: targetName(for: source, conversion, smallerWord: smallerWord))
         try FileManager.default.moveItem(at: out, to: target)
         return target.canonical
+    }
+
+    private static func size(of url: URL) -> Int? {
+        (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int
     }
 
     static func natively(_ source: URL, to conversion: Conversion, out: URL, cancel: CancelFlag,
@@ -324,30 +334,66 @@ public enum Converter {
         return image
     }
 
+    /// What the file says about the picture (date, camera, place, title, keywords…), for its converted copy.
+    /// What describes the file's own pixels stays behind: the copy is already upright and has its own size
+    /// and encoding. `location` off leaves out where it was taken.
+    static func details(of source: URL, location: Bool = true) -> CGImageMetadata? {
+        guard let src = CGImageSourceCreateWithURL(source as CFURL, nil),
+              let metadata = CGImageSourceCopyMetadataAtIndex(src, 0, nil),
+              let copy = CGImageMetadataCreateMutableCopy(metadata) else { return nil }
+        for tag in CGImageMetadataCopyTags(metadata) as? [CGImageMetadataTag] ?? [] {
+            guard let prefix = CGImageMetadataTagCopyPrefix(tag) as String?,
+                  let name = CGImageMetadataTagCopyName(tag) as String? else { continue }
+            let path = "\(prefix):\(name)"
+            if pixelTags.contains(path) || (!location && (path.hasPrefix("exif:GPS") || placeTags.contains(path))) {
+                CGImageMetadataRemoveTagWithPath(copy, nil, path as CFString)
+            }
+        }
+        return copy
+    }
+
+    private static let pixelTags: Set<String> = [
+        "tiff:Orientation", "tiff:ImageWidth", "tiff:ImageLength", "tiff:BitsPerSample", "tiff:SamplesPerPixel",
+        "tiff:Compression", "tiff:PhotometricInterpretation", "tiff:PlanarConfiguration", "tiff:YCbCrSubSampling",
+        "tiff:YCbCrPositioning", "tiff:TileWidth", "tiff:TileLength", "exif:PixelXDimension", "exif:PixelYDimension",
+        "exif:ColorSpace", "exif:ComponentsConfiguration", "exif:CompressedBitsPerPixel",
+    ]
+    /// Places written as words, beside the GPS position.
+    private static let placeTags: Set<String> = [
+        "photoshop:City", "photoshop:State", "photoshop:Country", "Iptc4xmpCore:Location", "Iptc4xmpCore:CountryCode",
+        "Iptc4xmpExt:LocationCreated", "Iptc4xmpExt:LocationShown",
+    ]
+
     static func image(_ source: URL, to type: UTType, out: URL) throws {
         let image = try picture(source)
+        let details = details(of: source)
         switch type {
-        case .jpeg: try write([flattened(image)], type: type, to: out, properties: [kCGImageDestinationLossyCompressionQuality: 0.9])
+        case .jpeg:
+            try write([flattened(image)], type: type, to: out, properties: [kCGImageDestinationLossyCompressionQuality: 0.9],
+                      details: details)
         case .icns: try write(iconSizes.map { square(image, side: $0) }, type: type, to: out)
         case .ico: try write(windowsIconSizes.map { square(image, side: $0) }, type: type, to: out)
-        default: try write([image], type: type, to: out)
+        default: try write([image], type: type, to: out, details: details)
         }
     }
 
+    /// Meant for sending: keeps the date and the camera, not where the picture was taken.
     static func smallerImage(_ source: URL, to out: URL) throws {
         let image = try picture(source, maxPixels: emailPixels)
-        try write([flattened(image)], type: .jpeg, to: out, properties: [kCGImageDestinationLossyCompressionQuality: 0.7])
+        try write([flattened(image)], type: .jpeg, to: out, properties: [kCGImageDestinationLossyCompressionQuality: 0.7],
+                  details: details(of: source, location: false))
     }
 
     static let iconSizes = [16, 32, 64, 128, 256, 512, 1024]
     /// A Windows icon stops at 256 pixels.
     static let windowsIconSizes = [16, 32, 48, 64, 128, 256]
 
-    static func write(_ images: [CGImage], type: UTType, to out: URL, properties: [CFString: Any] = [:]) throws {
+    static func write(_ images: [CGImage], type: UTType, to out: URL, properties: [CFString: Any] = [:],
+                      details: CGImageMetadata? = nil) throws {
         guard let destination = CGImageDestinationCreateWithURL(out as CFURL, type.identifier as CFString, images.count, nil) else {
             throw Failure.failed("This Mac can't write \(type.preferredFilenameExtension ?? type.identifier) files.")
         }
-        for image in images { CGImageDestinationAddImage(destination, image, properties as CFDictionary) }
+        for image in images { CGImageDestinationAddImageAndMetadata(destination, image, details, properties as CFDictionary) }
         guard CGImageDestinationFinalize(destination) else { throw Failure.failed("Couldn't write the converted file.") }
     }
 
