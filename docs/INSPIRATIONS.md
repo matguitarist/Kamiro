@@ -4,6 +4,7 @@ Kamiro is its own code. It is inspired by these projects; none of their code is 
 
 - [explorer-macos](https://github.com/preslav-panayotov/explorer-macos) (MIT): Windows File Explorer habits on the Mac (cut and paste, an address bar you type in, New menu templates, Properties, compress and extract, a command to open a folder from the terminal).
 - [PowerClick](https://powerclick.kilicov.dev/): the right-click menu (docs/research/context-menu.md).
+- [Filee](https://github.com/KnifeLemon/Filee) (MIT, C#): what a converter should keep and which conversions to add (S-065 to S-070). Read on 2026-12-30: its README and docs/ENGINES.md, not its source.
 - The Finder on macOS 26 for the look, and Windows 11 File Explorer for the habits (docs/research/file-managers.md).
 
 ## Checked 2026-11-20

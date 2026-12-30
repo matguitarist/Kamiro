@@ -461,7 +461,7 @@ Acceptance:
 - [unit] Each image format round-trips with ImageIO; a video converts with AVFoundation; nothing leaves the Mac.
 - [unit] Converted files never overwrite: "photo.png" becomes "photo.jpg", or "photo 2.jpg" if taken.
 Status: done
-Built: Right-click › Convert lists what fits the whole selection. Pictures: JPEG, PNG, HEIC, TIFF, GIF and Icon (ICNS), leaving out the format they're already in (WebP is read but only offered where ImageIO can write it, which macOS 26 can't), and Smaller for Email (1600 pixels, JPEG). Videos: MP4 Video, Animated GIF (the first 30 seconds, 10 frames a second, 480 pixels) and Audio Only (M4A). PDFs, alone or with pictures: Smaller for Email (images as JPEG, optimized for screen). Each file is a job in the transfers popover with Stop, made in a staging folder so a stopped one leaves nothing, lands next to the original as “photo.jpg” (“photo 2.jpg” when taken) or “Guide (smaller).pdf”, gets selected, and Undo takes it away. ImageIO, AVFoundation and PDFKit only: nothing leaves the Mac.
+Built: Right-click › Convert lists what fits the whole selection. Pictures: JPEG, PNG, HEIC, TIFF, GIF and Icon (ICNS), leaving out the format they're already in (WebP is read but only offered where ImageIO can write it, which macOS 26 can't), and Smaller for Email (1600 pixels, JPEG). Videos: MP4 Video, Animated GIF (the first 30 seconds, 10 frames a second, 480 pixels) and Audio Only (M4A). PDFs, alone or with pictures: Smaller for Email (images as JPEG, optimized for screen). Each file is a job in the transfers popover with Stop, made in a staging folder so a stopped one leaves nothing, lands next to the original as “photo.jpg” (“photo 2.jpg” when taken) or “Guide (smaller).pdf”, gets selected, and Undo takes it away. ImageIO, AVFoundation and PDFKit only: nothing leaves the Mac. Since 2026-12-30, converted photos keep their date, camera, place and other details (not in JPEG 2000, where macOS writes none); Smaller for Email leaves out the place, and says so when a file can't be made smaller instead of making a bigger one.
 
 ### S-046 Copy To and Move To
 As the user, I copy or move the selection to a folder chosen from my pinned and recent folders, or Other….
@@ -673,6 +673,57 @@ UX:
 - Access: every field has a label; a problem has an icon and its reason, not just the color
 Status: done
 Built: Rename on several items opens a sheet whose rules add up: a new name for all (numbers come on by themselves), find and replace (any case), text before and after, case (lowercase, UPPERCASE, Title Case, kebab-case, snake_case), the created or modified date before the name, and a number before or after with a start and leading zeros. Items are numbered in the list's order. The preview marks names that can't be used and never touches the disk. Names that swap go through a hidden name for a moment. Works in search results too, across folders.
+
+## M7 Convert more
+
+Ideas from Filee (docs/INSPIRATIONS.md). Nothing here needs a download: FFmpeg stays optional.
+
+### S-065 Change a video's container without re-encoding
+As the user, I convert an MKV or MOV to MP4 in seconds and with no loss when the video and sound inside already fit an MP4.
+Depends: S-045, S-051
+Acceptance:
+- [unit] H.264 or HEVC with AAC, ALAC, AC-3 or MP3 is copied, not encoded; HEVC gets the hvc1 tag Apple's players need; anything else is encoded as before.
+- [unit] A MOV macOS opens goes through AVFoundation's passthrough, and falls back to encoding when that fails.
+Status: todo
+
+### S-066 Keep subtitles and right colors
+As the user, a converted video keeps its text subtitles, and an HDR video made into an 8-bit MP4 or GIF doesn't look grey.
+Depends: S-051, S-065
+Acceptance:
+- [unit] Text subtitle tracks go into MP4 and MOV as timed text and into WebM as WebVTT, with their languages; picture subtitles are left out.
+- [unit] HLG and PQ videos are tone-mapped when encoded in 8 bits; when this FFmpeg can't, the job still runs.
+Status: todo
+
+### S-067 PDF pages to pictures
+As the user, I convert a PDF to PNG or JPEG, one picture per page.
+Depends: S-045
+Acceptance:
+- [unit] A 3-page PDF makes 3 numbered pictures in a folder named after it, a 1-page PDF makes one picture beside it; nothing is overwritten; a locked PDF says so.
+- [self] A PDF's Convert offers PNG, JPEG and Smaller for Email; Undo takes away everything it made.
+Status: todo
+
+### S-068 Pictures and PDFs into one PDF
+As the user, I select pictures and PDFs and make one PDF from them, in the order shown in the list.
+Depends: S-045
+Acceptance:
+- [unit] Pages follow the list's order; pictures are upright; the text and links of the PDFs stay.
+- [self] Several pictures or PDFs offer the action; the new PDF is selected, and Undo takes it away.
+Status: todo
+
+### S-069 Text from pictures and scans
+As the user, I copy the text of a picture or a scanned PDF, or make the scan a PDF I can search, read on this Mac with Apple Vision.
+Depends: S-067
+Acceptance:
+- [unit] A picture of known words in English and in French reads back as those words; a searchable PDF looks the same and finds them.
+- [self] A picture with no text says so and makes nothing.
+Status: todo
+
+### S-070 Live Photo video and ringtones
+As the user, I save the video of a Live Photo, and make a song into an iPhone ringtone (M4R, its first 30 seconds).
+Depends: S-045, S-061
+Acceptance:
+- [unit] The M4R is AAC and 30 seconds at most; a Live Photo's video is found from the pair on disk; a plain photo doesn't offer it.
+Status: todo
 
 ## Later
 - Dual pane (side-by-side folders in one tab), with F5 copy / F6 move to the other pane.
