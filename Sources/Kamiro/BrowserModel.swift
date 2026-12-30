@@ -138,6 +138,9 @@ final class BrowserModel {
     /// The Rename Items sheet, while it's open (S-064).
     var renaming: RenameSession?
     var renameFailure: RenameFailure?
+    /// The Edit Info sheet, while it's open (S-072, S-073).
+    var editingInfo: InfoSession?
+    var infoFailure: RenameFailure?
     /// Shown when opening a broken symbolic link or symlink loop.
     var pendingSymlinkError: SymlinkAlert?
     /// The list, for the self-test (spring-loaded folders, rename).

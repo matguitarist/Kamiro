@@ -83,7 +83,8 @@ private struct OneItem: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .task(id: item.url) {
+        // Read again when the file changes, such as after Edit Info.
+        .task(id: [item.url.path, "\(item.modified?.timeIntervalSince1970 ?? 0)"]) {
             let url = item.url
             async let loadedMedia = ItemFacts.media(of: url)
             async let loadedTags = Self.tags(of: url)
@@ -147,6 +148,7 @@ enum InspectorFacts {
         rows.append(Row(label: String(localized: "Size"), value: size?.bytesText ?? "—"))
         if let text = media.dimensionsText { rows.append(Row(label: String(localized: "Dimensions"), value: text)) }
         if let text = media.durationText { rows.append(Row(label: String(localized: "Duration"), value: text)) }
+        rows += details(media)
         if let pages = media.pages { rows.append(Row(label: String(localized: "Pages"), value: pages.formatted())) }
         if let date = item.created { rows.append(Row(label: String(localized: "Created"), value: format(date))) }
         if let date = item.modified { rows.append(Row(label: String(localized: "Modified"), value: format(date))) }
@@ -158,6 +160,26 @@ enum InspectorFacts {
         if let target = item.symlinkTarget {
             let value = item.isBrokenSymlink ? String(localized: "\(target) (missing)") : target
             rows.append(Row(label: String(localized: "Original"), value: value, isPath: true))
+        }
+        return rows
+    }
+
+    /// What a photo or a song says about itself (S-071).
+    static func details(_ media: MediaFacts) -> [Row] {
+        var rows: [Row] = []
+        if let photo = media.photo {
+            if let date = photo.date {
+                // The camera's own clock, whatever the Mac's time zone.
+                let style = Date.FormatStyle(date: .abbreviated, time: .shortened, timeZone: PhotoInfo.clock)
+                rows.append(Row(label: String(localized: "Date Taken"), value: date.formatted(style)))
+            }
+            if let camera = photo.camera { rows.append(Row(label: String(localized: "Camera"), value: camera)) }
+            if let place = photo.placeText { rows.append(Row(label: String(localized: "Location"), value: place)) }
+        }
+        if let song = media.song {
+            if let title = song.title { rows.append(Row(label: String(localized: "Title"), value: title)) }
+            if let artist = song.artist { rows.append(Row(label: String(localized: "Artist"), value: artist)) }
+            if let album = song.album { rows.append(Row(label: String(localized: "Album"), value: album)) }
         }
         return rows
     }

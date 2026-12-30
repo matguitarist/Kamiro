@@ -30,11 +30,13 @@ enum Snapshot {
         case icloud
         case icloudIcons = "icloud-icons"
         case diskUsage = "disk-usage"
+        case editPhotoInfo = "edit-photo-info", editPhotosInfo = "edit-photos-info", editSongInfo = "edit-song-info"
+        case propertiesPhoto = "properties-photo"
 
         /// Pages shot in their own window instead of the main one.
         var windowID: String? {
             switch self {
-            case .properties, .propertiesFolder, .propertiesDisk: KamiroApp.propertiesID
+            case .properties, .propertiesFolder, .propertiesDisk, .propertiesPhoto: KamiroApp.propertiesID
             case .diskUsage: KamiroApp.diskUsageID
             default: nil
             }
@@ -98,6 +100,14 @@ enum Snapshot {
                     model.selection = photos.id
                 }
                 try? await Task.sleep(for: .seconds(0.5))
+            case .editPhotoInfo, .editPhotosInfo, .editSongInfo, .propertiesPhoto:
+                let folder = await SelfTest.makeInfoSamples(in: seed)
+                let names = self == .editSongInfo ? ["Night Drive.flac"] : self == .editPhotosInfo ? ["Beach.jpg", "Harbor.jpg"] : ["Beach.jpg"]
+                Prefs.defaults.set(self != .propertiesPhoto, forKey: Prefs.showInspector)
+                browser.go(to: folder, select: Set(names.map { folder.appending(path: $0) }))
+                await browser.waitUntilLoaded()
+                if self == .propertiesPhoto { browser.showProperties() }
+                try? await Task.sleep(for: .seconds(1.5))
             case .propertiesDisk:
                 browser.openProperties?(URL(filePath: "/"))
                 try? await Task.sleep(for: .seconds(1.5))
@@ -175,6 +185,11 @@ enum Snapshot {
                 FileUndo.testTrash = self == .conflictNoTrash ? .missing : nil
                 let conflict = Conflict(source: seed.appending(path: "notes.md"), existing: seed.appending(path: "Projects/notes.md"), remaining: 2)
                 browser.conflicts = [ConflictQuestion(conflict: conflict, kind: .copy) { _ in browser.conflicts = [] }]
+            case .editPhotoInfo, .editPhotosInfo, .editSongInfo:
+                browser.beginEditingInfo()
+                await browser.editingInfo?.read()
+                if self == .editPhotosInfo { browser.editingInfo?.removesPlace = true }
+                try? await Task.sleep(for: .seconds(0.5))
             case .deleteConfirm: browser.askDeleteImmediately()
             case .deleteNoTrash:
                 FileUndo.testTrash = .missing
@@ -243,7 +258,13 @@ enum Snapshot {
                 try? Tags.set(ColorTag.blue.name, present: false, on: [seed.appending(path: "notes.md")])
                 browser.go(to: seed)
                 await browser.waitUntilLoaded()
-            case .properties, .propertiesFolder, .propertiesDisk:
+            case .editPhotoInfo, .editPhotosInfo, .editSongInfo:
+                browser.editingInfo = nil
+                Prefs.defaults.set(false, forKey: Prefs.showInspector)
+                try? await Task.sleep(for: .seconds(0.5))
+                browser.go(to: Store.seedFolder)
+                await browser.waitUntilLoaded()
+            case .properties, .propertiesFolder, .propertiesDisk, .propertiesPhoto:
                 NSApp.windows.filter { $0.identifier?.rawValue.contains(KamiroApp.propertiesID) == true }.forEach { $0.close() }
             case .diskUsage:
                 NSApp.windows.filter { $0.identifier?.rawValue.contains(KamiroApp.diskUsageID) == true }.forEach { $0.close() }

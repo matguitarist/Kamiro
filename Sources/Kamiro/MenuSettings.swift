@@ -29,6 +29,7 @@ extension MenuEntry {
         case .compress: String(localized: "Compress")
         case .extract: String(localized: "Extract Here")
         case .convert: String(localized: "Convert")
+        case .editInfo: String(localized: "Edit Info")
         case .tags: String(localized: "Tags")
         case .pinToSidebar: String(localized: "Pin to Sidebar")
         case .openInTerminal: ItemActions.openInTerminalTitle
@@ -52,6 +53,7 @@ extension MenuEntry {
         case .compress: "archivebox"
         case .extract: "arrow.up.bin"
         case .convert: "arrow.triangle.2.circlepath"
+        case .editInfo: InfoSession.symbol
         case .tags: "tag"
         case .pinToSidebar: "pin"
         case .openInTerminal: "terminal"

@@ -14,6 +14,8 @@ struct PropertiesView: View {
     @State private var problem: String?
     /// Set for a disk's top folder, which shows its format and space instead of a size.
     @State private var disk: VolumeFacts?
+    /// A photo's or a song's own info (S-071).
+    @State private var media = MediaFacts()
     /// Opens With: the app picked, and the one that opens this kind now (S-036).
     @State private var chosenApp: URL?
     @State private var defaultApp: URL?
@@ -61,6 +63,14 @@ struct PropertiesView: View {
                     if let date = item.created { LabeledContent("Created", value: date.formatted(date: .long, time: .shortened)) }
                     if let date = item.modified { LabeledContent("Modified", value: date.formatted(date: .long, time: .shortened)) }
                 }
+                let details = InspectorFacts.details(media)
+                if !details.isEmpty {
+                    Section(media.song != nil ? "Song" : "Photo") {
+                        ForEach(details) { row in
+                            LabeledContent(row.label) { Text(verbatim: row.value).textSelection(.enabled) }
+                        }
+                    }
+                }
                 if PropertiesFacts.opener(of: item) != nil {
                     OpensWithSection(url: url, chosen: $chosenApp, current: $defaultApp)
                 }
@@ -92,6 +102,7 @@ struct PropertiesView: View {
         .fixedSize(horizontal: false, vertical: true)
         .navigationTitle(String(localized: "\(disk?.name ?? url.lastPathComponent) Properties"))
         .task(id: url) { await load() }
+        .task(id: InfoEdits.shared.count) { media = await ItemFacts.media(of: url) }
     }
 
     private func header(_ item: FileItem, kind: String? = nil) -> some View {

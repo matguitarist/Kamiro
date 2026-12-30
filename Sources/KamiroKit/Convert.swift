@@ -345,12 +345,15 @@ public enum Converter {
             guard let prefix = CGImageMetadataTagCopyPrefix(tag) as String?,
                   let name = CGImageMetadataTagCopyName(tag) as String? else { continue }
             let path = "\(prefix):\(name)"
-            if pixelTags.contains(path) || (!location && (path.hasPrefix("exif:GPS") || placeTags.contains(path))) {
+            if pixelTags.contains(path) || (!location && isPlace(path)) {
                 CGImageMetadataRemoveTagWithPath(copy, nil, path as CFString)
             }
         }
         return copy
     }
+
+    /// "exif:GPSLatitude", "photoshop:City": says where the picture was taken.
+    static func isPlace(_ path: String) -> Bool { path.hasPrefix("exif:GPS") || placeTags.contains(path) }
 
     private static let pixelTags: Set<String> = [
         "tiff:Orientation", "tiff:ImageWidth", "tiff:ImageLength", "tiff:BitsPerSample", "tiff:SamplesPerPixel",

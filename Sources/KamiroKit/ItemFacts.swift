@@ -10,6 +10,9 @@ public struct MediaFacts: Equatable, Sendable {
     public var height: Int?
     public var duration: TimeInterval?
     public var pages: Int?
+    /// A photo's date, camera and place; a song's title, artist and album, without its cover (S-071).
+    public var photo: PhotoInfo?
+    public var song: SongInfo?
 
     public init(width: Int? = nil, height: Int? = nil, duration: TimeInterval? = nil, pages: Int? = nil) {
         self.width = width
@@ -42,8 +45,10 @@ public enum ItemFacts {
         if type.conforms(to: .image) {
             guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
                   let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else { return MediaFacts() }
-            return MediaFacts(width: properties[kCGImagePropertyPixelWidth] as? Int,
-                              height: properties[kCGImagePropertyPixelHeight] as? Int)
+            var facts = MediaFacts(width: properties[kCGImagePropertyPixelWidth] as? Int,
+                                   height: properties[kCGImagePropertyPixelHeight] as? Int)
+            facts.photo = PhotoInfo(properties)
+            return facts
         }
         if type.conforms(to: .audiovisualContent) {
             let asset = AVURLAsset(url: url)
@@ -55,6 +60,10 @@ public enum ItemFacts {
                let size = try? await track.load(.naturalSize), size.width > 0 {
                 facts.width = Int(size.width.rounded())
                 facts.height = Int(size.height.rounded())
+            }
+            if type.conforms(to: .audio) {
+                facts.song = await SongInfo.read(url)
+                facts.song?.cover = nil
             }
             return facts
         }

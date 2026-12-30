@@ -8,6 +8,8 @@
 | Details view | Rows with columns | List view, table view | Présentation en détails |
 | Icon view | Grid of icons or thumbnails | Grid view, tiles | Présentation en icônes |
 | Column view | Folders left to right | Miller columns, browser | Présentation en colonnes |
+| Edit Info | The sheet that changes a photo's date and location, or a song's title, artist, album and cover | Metadata, EXIF, tags | Modifier les infos |
+| Date Taken | When the photo was taken, on the camera's clock | EXIF date, creation date | Date de prise de vue |
 | Inspector | Pane on the right with the selection's details | Details pane, preview pane, info panel | Inspecteur |
 | Properties | Window with one item's full details (⌘I) | Get Info, info window | Propriétés |
 | Pinned | Sidebar section of folders the user chose | Favorites, Quick access | Épinglés |

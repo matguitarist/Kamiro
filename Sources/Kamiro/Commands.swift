@@ -12,6 +12,8 @@ final class MenuState: ObservableObject {
     @Published private(set) var hasSelection = false
     /// File › Rename, or Rename 3 Items… (S-064).
     @Published private(set) var renameTitle = String(localized: "Rename")
+    /// File › Edit Photo Info…, nil when the selection has none to edit (S-072).
+    @Published private(set) var infoTitle: String?
     /// File › Pin to Sidebar has a folder to pin (S-032).
     @Published private(set) var canPin = false
     /// File › Compress and Extract Here (S-035).
@@ -42,6 +44,7 @@ final class MenuState: ObservableObject {
         canGoUp = browser.canGoUp
         hasSelection = !browser.selection.isEmpty
         renameTitle = browser.renameTitle
+        infoTitle = browser.infoTitle
         canPin = !browser.pinTargets.isEmpty
         compressTitle = browser.compressTargets.isEmpty ? nil : browser.compressTitle
         canExtract = !browser.extractTargets.isEmpty
@@ -99,6 +102,8 @@ struct KamiroCommands: Commands {
             Divider()
             Button(menu.renameTitle) { menu.browser?.beginRename() }
                 .disabled(!menu.hasSelection)
+            Button(menu.infoTitle ?? String(localized: "Edit Info")) { menu.browser?.beginEditingInfo() }
+                .disabled(menu.infoTitle == nil)
             Button("Duplicate") { menu.browser?.duplicateSelection() }
                 .keyboardShortcut("d")
                 .disabled(!(menu.hasSelection && menu.listFocused))

@@ -136,6 +136,9 @@ extension BrowserModel {
                 add(String(localized: "Extract Here"), "arrow.up.bin") { [weak self] in self?.extractSelection() }
             }
             if shown.shows(.convert), let convert = convertMenuItem() { menu.addItem(convert) }
+            if shown.shows(.editInfo), let title = infoTitle {
+                add(title, InfoSession.symbol) { [weak self] in self?.beginEditingInfo() }
+            }
             group()
             if !locked {
                 add(renameTitle, "pencil") { [weak self] in self?.beginRename() }

@@ -116,7 +116,7 @@ enum FileUndo {
     nonisolated private static func offMain(_ body: @Sendable () async -> Outcome) async -> Outcome { await body() }
 
     /// Trashes or deletes `urls`. With a `name` it can be undone, from the start: Undo waits for it.
-    static func perform(_ name: String?, on urls: [URL], _ body: @escaping @Sendable () -> Outcome, then: @escaping (Outcome) -> Void) {
+    static func perform(_ name: String?, on urls: [URL], _ body: @escaping @Sendable () async -> Outcome, then: @escaping (Outcome) -> Void) {
         inUse.formUnion(urls)
         let step = Step()
         work(for: step, body) { outcome in

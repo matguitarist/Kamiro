@@ -674,6 +674,48 @@ UX:
 Status: done
 Built: Rename on several items opens a sheet whose rules add up: a new name for all (numbers come on by themselves), find and replace (any case), text before and after, case (lowercase, UPPERCASE, Title Case, kebab-case, snake_case), the created or modified date before the name, and a number before or after with a start and leading zeros. Items are numbered in the list's order. The preview marks names that can't be used and never touches the disk. Names that swap go through a hidden name for a moment. Works in search results too, across folders.
 
+### S-071 See what a photo or song says about itself
+As the user, the inspector and Properties show a photo's date, camera and location, and a song's title, artist and album.
+Depends: S-025, S-026
+Acceptance:
+- [unit] The date reads as the camera's clock whatever the Mac's time zone; south and west are told apart; a brand isn't said twice ("Canon EOS R5").
+- [self] A photo shows Date Taken, Camera and Location; a song shows Title, Artist and Album; what's missing is left out.
+- [snap] properties-photo, light and dark.
+Status: done
+Built: Rows in the inspector's Information and a Photo or Song section in Properties. The location is its coordinates: naming the place would send it to a server.
+
+### S-072 Edit photo info
+As the user, I fix the date of one or several photos and remove where they were taken.
+Depends: S-071
+Acceptance:
+- [unit] JPEG, HEIC and TIFF keep the same pixels, color profile, camera, Finder tags and creation date; several photos move by the same amount; a locked file is refused; Undo brings the original back.
+- [self] The sheet opens from the right-click menu; Save changes both photos; one Undo brings both back; a locked photo says why.
+- [snap] edit-photo-info, edit-photos-info, light and dark.
+UX:
+- Flow: select photos › right-click or File › Edit Photo Info… → the sheet → change the date, check Remove location → Return saves, the photos stay selected → ⌘Z brings the originals back; Escape cancels
+- Surface: a sheet (one short task that finishes or cancels)
+- States: "No changes yet." with Save off; no date "None" with Add Date; a disk with no Trash says it can't be undone; "2 items couldn’t be changed." with the reason
+- Words: "Edit Photo Info…", "Edit Info of 3 Photos…", "Date Taken", "Remove location" / « Modifier les infos de la photo… », « Modifier les infos de 3 photos… », « Date de prise de vue », « Supprimer le lieu »
+- Access: every field has a label; Return saves, Escape cancels
+Status: done
+Built: Edit Photo Info… in the right-click menu (Settings › Menu can hide it) and the File menu, for JPEG, HEIC and TIFF. The compressed picture is copied as it is, HDR and Live Photo link included; only the details change. Each new file is read back before it takes the original's place, and the original goes to the Trash. Not PNG: ImageIO says yes and keeps the old values.
+
+### S-073 Edit song info
+As the user, I edit a song's title, artist, album and cover, or the artist, album and cover of several songs.
+Depends: S-071
+Acceptance:
+- [unit] MP3 (ID3 2.2, 2.3 and 2.4, or no tag), FLAC and M4A keep the same sound and every tag that isn't edited; a damaged tag is refused and the file stays as it was.
+- [self] The sheet shows the song's values and cover; Save changes the title and removes the cover, and keeps the rest.
+- [snap] edit-song-info, light and dark.
+UX:
+- Flow: as S-072, from Edit Song Info…; Choose Cover… opens a picture
+- Surface: the same sheet
+- States: "Several values" where songs differ, left as they are unless something is typed; "That picture couldn’t be read." in red with an icon
+- Words: "Edit Song Info…", "Choose Cover…", "Remove Cover" / « Modifier les infos du morceau… », « Choisir la pochette… », « Supprimer la pochette »
+- Access: the cover has a label; every field too
+Status: done
+Built: The same sheet with a cover, for MP3, FLAC and M4A, with nothing to install: Kamiro writes the ID3 and FLAC tags itself, and AVFoundation copies an M4A's sound as it is. An M4A with chapters, a video or copy protection is refused, since those would be lost.
+
 ## M7 Convert more
 
 Ideas from Filee (docs/INSPIRATIONS.md). Nothing here needs a download: FFmpeg stays optional.

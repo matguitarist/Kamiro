@@ -51,6 +51,14 @@ struct ContentView: View {
         .sheet(item: $browser.renaming) { session in
             RenameItemsSheet(session: session) { browser.rename(session) }
         }
+        .sheet(item: $browser.editingInfo) { session in
+            EditInfoSheet(session: session) { browser.saveInfo(session) }
+        }
+        .alert("\(browser.infoFailure?.count ?? 0) items couldn’t be changed.", isPresented: infoFailureShown) {
+            Button("OK", role: .cancel) { browser.infoFailure = nil }
+        } message: {
+            Text(verbatim: browser.infoFailure?.message ?? "")
+        }
         .alert("\(browser.renameFailure?.count ?? 0) items couldn’t be renamed.", isPresented: renameFailureShown) {
             Button("OK", role: .cancel) { browser.renameFailure = nil }
         } message: {
@@ -113,6 +121,10 @@ extension ContentView {
 
     private var renameFailureShown: Binding<Bool> {
         Binding { browser.renameFailure != nil } set: { if !$0 { browser.renameFailure = nil } }
+    }
+
+    private var infoFailureShown: Binding<Bool> {
+        Binding { browser.infoFailure != nil } set: { if !$0 { browser.infoFailure = nil } }
     }
 
     private var symlinkErrorShown: Binding<Bool> {

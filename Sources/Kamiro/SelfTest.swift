@@ -216,6 +216,7 @@ extension SelfTest {
             await diskUsage(browser: browser, seed: seed)
             await safety(browser: browser, seed: seed)
             await renameItems(browser: browser, seed: seed)
+            await info(browser: browser, seed: seed)
         }
     }
 
