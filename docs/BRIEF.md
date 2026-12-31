@@ -21,7 +21,7 @@ Finder for daily file work, and the add-ons people buy to patch it (Command X, F
 Mac only: Swift 6, SwiftUI with AppKit where speed needs it, SwiftPM at the root (`new-mac-app`). macOS 26.
 
 ## Shape
-One window with native tabs: sidebar (Home, Pinned, Locations, Tags), content (details, icons or columns), inspector on the right, status bar under the content. Toolbar: Back, Forward, Up, the address bar in the middle, view switcher, search. Local data, works offline, no accounts. Developer ID, notarized, no sandbox (decided by the agent: a sandboxed browser can't browse freely).
+One window with native tabs: sidebar (Home, Pinned, Locations, Tags), content (details, icons or columns), inspector on the right, status bar under the content. Toolbar: Back, Forward, Up, the address bar in the middle, view switcher, search. Local data, works offline, no accounts; the one thing that sends anything about files online is Find Info Online for songs, off by default and only on a click. Developer ID, notarized, no sandbox (decided by the agent: a sandboxed browser can't browse freely).
 
 ## Distribution
 Public, free and open source under MIT (owner, 2026-11-19): public GitHub repo, README.md and README.fr.md, notarized releases with Sparkle updates. Names explorer-macos and similar projects as inspirations in the README (no code taken, checked 2026-11-20).

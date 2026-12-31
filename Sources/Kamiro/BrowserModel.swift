@@ -774,6 +774,8 @@ enum Prefs {
     /// What the right-click menu leaves out, by MenuEntry and FileTemplate names (S-047).
     static let hiddenMenuEntries = "hiddenMenuEntries"
     static let hiddenTemplates = "hiddenTemplates"
+    /// Edit Song Info has Find Info Online…; off unless turned on in Settings › Tools (S-074).
+    static let findSongInfo = "findSongInfo"
     /// True once the user dismisses the one-time Full Disk Access banner.
     static let fullDiskAccessBannerDismissed = "fullDiskAccessBannerDismissed"
     static let defaults: UserDefaults = Store.isOverridden

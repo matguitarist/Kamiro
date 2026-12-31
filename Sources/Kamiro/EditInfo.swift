@@ -32,6 +32,17 @@ final class InfoSession: Identifiable {
     /// A chosen picture that can't be read.
     private(set) var coverFailed = false
 
+    /// Find Info Online… (S-074), and the match that filled the fields.
+    let finder = SongFinder()
+    private(set) var picked: SongMatch.ID?
+    private(set) var isGettingCover = false
+    /// Why the picked match brought no cover.
+    private(set) var coverNote: String?
+    private var coverTask: Task<Void, Never>?
+    /// The cover before a match's took its place.
+    private var ownCover: SongEdit.Cover?
+    private var coverIsFromMatch = false
+
     init(_ urls: [URL], kind: InfoKind) {
         self.urls = urls
         self.kind = kind
@@ -98,12 +109,16 @@ final class InfoSession: Identifiable {
     var canRemoveCover: Bool { if case .remove = cover { false } else { cover != nil || songs.contains { $0.cover != nil } } }
 
     func removeCover() {
+        stopCover()
+        coverIsFromMatch = false
         cover = songs.contains { $0.cover != nil } ? .remove : nil
         coverFailed = false
     }
 
     func chooseCover(_ url: URL) async {
         if let data = await Self.picture(url) {
+            stopCover()
+            coverIsFromMatch = false
             cover = .set(data)
             coverFailed = false
         } else {
@@ -113,6 +128,74 @@ final class InfoSession: Identifiable {
 
     @concurrent
     nonisolated private static func picture(_ url: URL) async -> Data? { CoverPicture.read(url) }
+
+    // MARK: Found online
+
+    /// Looks up what the fields say now, or the file's name.
+    func findOnline() {
+        guard kind == .song, urls.count == 1, let url = urls.first else { return }
+        picked = nil
+        coverNote = nil
+        finder.find { [self] in
+            let length = await ItemFacts.media(of: url).duration
+            return SongQuery(title: title, artist: artist, album: album, fileName: url.lastPathComponent, duration: length)
+        }
+    }
+
+    /// Fills the fields with a match, then its cover. A match with no cover leaves the song's own.
+    func pick(_ id: SongMatch.ID?) {
+        guard id != picked, let match = finder.matches.first(where: { $0.id == id }) else { return }
+        picked = id
+        title = match.title
+        artist = match.artist
+        album = match.album
+        stopCover()
+        if coverIsFromMatch {
+            cover = ownCover
+            coverIsFromMatch = false
+        }
+        coverFailed = false
+        isGettingCover = true
+        coverTask = Task {
+            do {
+                let data = try await SongFinder.source.cover(of: match, size: .full)
+                let picture = await Self.picture(data)
+                guard !Task.isCancelled else { return }
+                if let picture {
+                    ownCover = cover
+                    cover = .set(picture)
+                    coverIsFromMatch = true
+                } else {
+                    coverNote = String(localized: "No cover online for this album. The song keeps its own.")
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                coverNote = String(localized: "The cover couldn’t be downloaded. The song keeps its own.")
+            }
+            isGettingCover = false
+        }
+    }
+
+    private func stopCover() {
+        coverTask?.cancel()
+        coverTask = nil
+        isGettingCover = false
+        coverNote = nil
+    }
+
+    /// The sheet closed.
+    func stopFinding() {
+        finder.stop()
+        stopCover()
+    }
+
+    func settleFinding() async {
+        await finder.settle()
+        await coverTask?.value
+    }
+
+    @concurrent
+    nonisolated private static func picture(_ data: Data?) async -> Data? { data.flatMap { CoverPicture.read($0) } }
 
     var songEdit: SongEdit {
         func change(_ text: String, _ key: KeyPath<SongInfo, String?>) -> String? {
@@ -124,7 +207,7 @@ final class InfoSession: Identifiable {
                         album: change(album, \.album), cover: cover)
     }
 
-    var canSave: Bool { isReady && !(kind == .photo ? photoEdit.isEmpty : songEdit.isEmpty) }
+    var canSave: Bool { isReady && !isGettingCover && !(kind == .photo ? photoEdit.isEmpty : songEdit.isEmpty) }
 }
 
 /// Counts saved edits, so open Properties windows read their file again.
@@ -221,6 +304,7 @@ struct EditInfoSheet: View {
     @Bindable var session: InfoSession
     let save: () -> Void
     @State private var choosingCover = false
+    @AppStorage(Prefs.findSongInfo, store: Prefs.defaults) private var findsOnline = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -236,7 +320,12 @@ struct EditInfoSheet: View {
                 }
             }
             Group {
-                if session.kind == .photo { photo } else { song }
+                if session.kind == .photo {
+                    photo
+                } else {
+                    song
+                    if findsOnline, session.urls.count == 1 { SongMatches(session: session) }
+                }
             }
             .disabled(!session.isReady)
             HStack(spacing: Space.lg) {
@@ -256,10 +345,13 @@ struct EditInfoSheet: View {
         .frame(width: 480)
         .noInitialFocus()
         .task { await session.read() }
+        .onDisappear { session.stopFinding() }
     }
 
     @ViewBuilder private var status: some View {
-        if !session.canSave {
+        if session.isGettingCover {
+            Text("Getting the cover…")
+        } else if !session.canSave {
             Text("No changes yet.")
         } else if !session.canUndo {
             Text("This disk has no Trash. You can’t undo this action.")
@@ -361,6 +453,7 @@ struct EditInfoSheet: View {
                     .font(.largeTitle)
                     .foregroundStyle(.secondary)
             }
+            if session.isGettingCover { ProgressView() }
         }
         .frame(width: 120, height: 120)
         .clipShape(.rect(cornerRadius: Radius.control))

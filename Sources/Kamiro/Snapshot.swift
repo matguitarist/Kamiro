@@ -30,7 +30,7 @@ enum Snapshot {
         case icloud
         case icloudIcons = "icloud-icons"
         case diskUsage = "disk-usage"
-        case editPhotoInfo = "edit-photo-info", editPhotosInfo = "edit-photos-info", editSongInfo = "edit-song-info"
+        case editPhotoInfo = "edit-photo-info", editPhotosInfo = "edit-photos-info", editSongInfo = "edit-song-info", findSongInfo = "find-song-info", findSongNoCover = "find-song-no-cover"
         case propertiesPhoto = "properties-photo"
 
         /// Pages shot in their own window instead of the main one.
@@ -100,9 +100,9 @@ enum Snapshot {
                     model.selection = photos.id
                 }
                 try? await Task.sleep(for: .seconds(0.5))
-            case .editPhotoInfo, .editPhotosInfo, .editSongInfo, .propertiesPhoto:
+            case .editPhotoInfo, .editPhotosInfo, .editSongInfo, .findSongInfo, .findSongNoCover, .propertiesPhoto:
                 let folder = await SelfTest.makeInfoSamples(in: seed)
-                let names = self == .editSongInfo ? ["Night Drive.flac"] : self == .editPhotosInfo ? ["Beach.jpg", "Harbor.jpg"] : ["Beach.jpg"]
+                let names = [.editSongInfo, .findSongInfo, .findSongNoCover].contains(self) ? ["Night Drive.flac"] : self == .editPhotosInfo ? ["Beach.jpg", "Harbor.jpg"] : ["Beach.jpg"]
                 Prefs.defaults.set(self != .propertiesPhoto, forKey: Prefs.showInspector)
                 browser.go(to: folder, select: Set(names.map { folder.appending(path: $0) }))
                 await browser.waitUntilLoaded()
@@ -185,10 +185,18 @@ enum Snapshot {
                 FileUndo.testTrash = self == .conflictNoTrash ? .missing : nil
                 let conflict = Conflict(source: seed.appending(path: "notes.md"), existing: seed.appending(path: "Projects/notes.md"), remaining: 2)
                 browser.conflicts = [ConflictQuestion(conflict: conflict, kind: .copy) { _ in browser.conflicts = [] }]
-            case .editPhotoInfo, .editPhotosInfo, .editSongInfo:
+            case .editPhotoInfo, .editPhotosInfo, .editSongInfo, .findSongInfo, .findSongNoCover:
+                let finds = self == .findSongInfo || self == .findSongNoCover
+                Prefs.defaults.set(finds, forKey: Prefs.findSongInfo)
                 browser.beginEditingInfo()
                 await browser.editingInfo?.read()
                 if self == .editPhotosInfo { browser.editingInfo?.removesPlace = true }
+                if finds, let session = browser.editingInfo {
+                    session.findOnline()
+                    await session.settleFinding()
+                    session.pick(session.finder.matches[self == .findSongInfo ? 0 : 1].id)
+                    await session.settleFinding()
+                }
                 try? await Task.sleep(for: .seconds(0.5))
             case .deleteConfirm: browser.askDeleteImmediately()
             case .deleteNoTrash:
@@ -258,7 +266,8 @@ enum Snapshot {
                 try? Tags.set(ColorTag.blue.name, present: false, on: [seed.appending(path: "notes.md")])
                 browser.go(to: seed)
                 await browser.waitUntilLoaded()
-            case .editPhotoInfo, .editPhotosInfo, .editSongInfo:
+            case .editPhotoInfo, .editPhotosInfo, .editSongInfo, .findSongInfo, .findSongNoCover:
+                Prefs.defaults.removeObject(forKey: Prefs.findSongInfo)
                 browser.editingInfo = nil
                 Prefs.defaults.set(false, forKey: Prefs.showInspector)
                 try? await Task.sleep(for: .seconds(0.5))

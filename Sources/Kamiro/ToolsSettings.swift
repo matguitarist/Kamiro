@@ -98,5 +98,6 @@ struct ToolsSettings: View {
             }
         }
         .task { await store.refresh() }
+        FindSongInfoSettings()
     }
 }

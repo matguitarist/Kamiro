@@ -5611,6 +5611,176 @@
           }
         }
       }
+    },
+    "MusicBrainz is busy. Try again in a minute.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MusicBrainz est occupé. Réessayez dans une minute."
+          }
+        }
+      }
+    },
+    "MusicBrainz can’t be reached. Check your internet connection.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre MusicBrainz. Vérifiez votre connexion Internet."
+          }
+        }
+      }
+    },
+    "MusicBrainz sent an answer Kamiro can’t read. Try again later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MusicBrainz a envoyé une réponse que Kamiro ne peut pas lire. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Find Info Online…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher les infos en ligne…"
+          }
+        }
+      }
+    },
+    "Look this song up on MusicBrainz": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher ce morceau sur MusicBrainz"
+          }
+        }
+      }
+    },
+    "Matches": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultats"
+          }
+        }
+      }
+    },
+    "Searching MusicBrainz…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche sur MusicBrainz…"
+          }
+        }
+      }
+    },
+    "No match for “%@”. Check the title and artist.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat pour « %@ ». Vérifiez le titre et l’artiste."
+          }
+        }
+      }
+    },
+    "Pick the right one to fill in the info.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez le bon pour remplir les infos."
+          }
+        }
+      }
+    },
+    "Find song info online": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chercher les infos des morceaux en ligne"
+          }
+        }
+      }
+    },
+    "Adds Find Info Online… when you edit a song’s info.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute Chercher les infos en ligne… quand vous modifiez les infos d’un morceau."
+          }
+        }
+      }
+    },
+    "Online": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ligne"
+          }
+        }
+      }
+    },
+    "Kamiro asks MusicBrainz only when you click the button. It sends the song’s title, artist and length, or the file’s name when it has no title. Covers come from the Cover Art Archive.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamiro interroge MusicBrainz seulement quand vous cliquez sur le bouton. Il envoie le titre, l’artiste et la durée du morceau, ou le nom du fichier s’il n’a pas de titre. Les pochettes viennent du Cover Art Archive."
+          }
+        }
+      }
+    },
+    "About MusicBrainz": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos de MusicBrainz"
+          }
+        }
+      }
+    },
+    "No cover online for this album. The song keeps its own.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de pochette en ligne pour cet album. Le morceau garde la sienne."
+          }
+        }
+      }
+    },
+    "The cover couldn’t be downloaded. The song keeps its own.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pochette n’a pas pu être téléchargée. Le morceau garde la sienne."
+          }
+        }
+      }
+    },
+    "Getting the cover…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de la pochette…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

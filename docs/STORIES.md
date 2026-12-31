@@ -716,6 +716,22 @@ UX:
 Status: done
 Built: The same sheet with a cover, for MP3, FLAC and M4A, with nothing to install: Kamiro writes the ID3 and FLAC tags itself, and AVFoundation copies an M4A's sound as it is. An M4A with chapters, a video or copy protection is refused, since those would be lost.
 
+### S-074 Find a song's info online
+As the user, I look a song up online and fill in its title, artist, album and cover, instead of typing them.
+Depends: S-073
+Acceptance:
+- [unit] The studio album comes before compilations, concerts and bootlegs, and the song's own album before all; only the title, artist and length are sent; a busy server is asked again, then given up; no cover, no connection and a bad answer are three different things.
+- [self] Off until turned on; nothing is looked up before the click; a match fills the sheet and only Save changes the file; Undo brings the song back; no match and no connection say so.
+- [snap] find-song-info, find-song-no-cover, settings-tools, light and dark.
+UX:
+- Flow: Settings › Tools › Find song info online → Edit Song Info… → Find Info Online… → pick a match, the fields and cover fill → Return saves → ⌘Z brings the original back; Escape cancels
+- Surface: inline in the sheet, so the fields are seen filling
+- States: "Searching MusicBrainz…" with Stop; "No match for “…”. Check the title and artist."; busy, no connection and unreadable answer in red with an icon; "Getting the cover…" with Save off; no cover keeps the song's own and says so
+- Words: "Find Info Online…", "Find song info online" / « Chercher les infos en ligne… », « Chercher les infos des morceaux en ligne »
+- Access: arrows move in the matches; each match reads as one line
+Status: done
+Built: An optional feature, not a plugin system. `SongSource` in KamiroKit is the seam for another source (AcoustID, by sound, would need a key and a tool). MusicBrainz for the info, the Cover Art Archive for covers, one request at a time 1.5 s apart, no account, no cookies. One song at a time: a whole album is another story.
+
 ## M7 Convert more
 
 Ideas from Filee (docs/INSPIRATIONS.md). Nothing here needs a download: FFmpeg stays optional.
