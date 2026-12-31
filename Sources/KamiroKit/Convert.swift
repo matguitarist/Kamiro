@@ -307,24 +307,36 @@ public enum Converter {
             try await export(source, preset: AVAssetExportPresetAppleM4A, as: .m4a, to: out, cancel: cancel)
         case .animatedGIF: try await gif(fromVideo: source, to: out, cancel: cancel)
         case .smaller:
-            try await onPictureQueue {
+            try await onPictureQueue(cancel) {
                 if Media.kind(of: source) == .pdf { try smallerPDF(source, to: out) } else { try smallerImage(source, to: out) }
             }
         default:
             guard let type = conversion.imageType else { throw Failure.failed("Can't convert to \(conversion.rawValue).") }
-            try await onPictureQueue { try image(source, to: type, out: out) }
+            try await onPictureQueue(cancel) { try image(source, to: type, out: out) }
         }
     }
 
     // MARK: Images
 
-    private static let pictures = DispatchQueue(label: "Kamiro.pictures", qos: .userInitiated)
+    private static let pictures: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "Kamiro.pictures"
+        queue.qualityOfService = .userInitiated
+        queue.maxConcurrentOperationCount = max(1, ProcessInfo.processInfo.activeProcessorCount / 2)
+        return queue
+    }()
 
-    /// Writes pictures one at a time, off Swift's own threads. ImageIO's AVIF encoder waits for threads of
+    /// Writes pictures a few at a time, off Swift's own threads. ImageIO's AVIF encoder waits for threads of
     /// its own: with every Swift thread waiting in it, it gets none and never ends.
-    private static func onPictureQueue(_ work: @escaping @Sendable () throws -> Void) async throws {
+    /// One stopped before its turn isn't written.
+    private static func onPictureQueue(_ cancel: CancelFlag, _ work: @escaping @Sendable () throws -> Void) async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
-            pictures.async { done.resume(with: Result { try work() }) }
+            pictures.addOperation {
+                done.resume(with: Result {
+                    if cancel.isCancelled { throw CancellationError() }
+                    try work()
+                })
+            }
         }
     }
 

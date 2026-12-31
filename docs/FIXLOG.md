@@ -2,9 +2,9 @@
 
 ## 2026-12-31 Several AVIF conversions at once never ended
 
-Symptom: the unit tests hung on GitHub's three-processor Mac until the job was cancelled after six hours. On a ten-processor Mac, twenty AVIF conversions at once hung the same way.
+Symptom: the unit tests hung on GitHub's three-processor Mac until the job was cancelled after six hours. On a ten-processor Mac, twenty AVIF conversions at once hung the same way, and the app starts every selected file at once (1.7.1 too).
 Cause: `Converter` wrote pictures on Swift's own threads, of which there are only as many as processors. ImageIO's AVIF encoder waits for threads of its own; with every Swift thread waiting in it, it got none. A Spotlight query was stuck behind them too.
-Fix: `Converter.onPictureQueue` writes pictures one at a time on a queue of their own. `tools/ci-test.sh` stops stuck tests after five minutes and prints where they are.
+Fix: `Converter.onPictureQueue` writes pictures on a queue of their own, at most half as many at once as there are processors: nearly as fast as all at once, and up to four times faster than one by one. One stopped before its turn isn't written. `tools/ci-test.sh` stops stuck tests after five minutes and prints where they are.
 Rule: A system call that waits for other threads (encoders, synchronous queries) doesn't run on Swift's threads when several can run at once: give it a queue. Test it with more at once than there are processors.
 
 ## 2026-12-30 Converted photos lost their date, camera and place
