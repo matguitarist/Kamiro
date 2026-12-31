@@ -85,6 +85,10 @@ private let karma = SongQuery(title: "Karma Police", artist: "Radiohead", durati
     #expect(SongQuery(title: " ", artist: "", album: "", fileName: "", duration: nil) == nil)
 }
 
+@Test func theServersAreToldWhichAppAsks() {
+    #expect(MusicBrainz.client(version: "1.7.1") == "Kamiro/1.7.1 ( https://github.com/matguitarist/Kamiro )")
+}
+
 /// Asks the real servers: KAMIRO_ONLINE=1 swift test --filter onlineLookup
 @Test(.enabled(if: ProcessInfo.processInfo.environment["KAMIRO_ONLINE"] != nil)) func onlineLookup() async throws {
     let source = MusicBrainz()

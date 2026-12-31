@@ -5,8 +5,12 @@ import ImageIO
 public struct MusicBrainz: SongSource {
     public typealias Fetch = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)
 
-    /// What the servers are told is asking.
-    static let client = "SongInfoLookup/1.0"
+    /// What the servers are told is asking: MusicBrainz wants the app, its version and where to reach its maker.
+    static let client = client(version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+
+    static func client(version: String?) -> String {
+        "Kamiro/\(version ?? "0") ( https://github.com/matguitarist/Kamiro )"
+    }
     /// MusicBrainz allows one request a second, and turns some away when it's busy for everyone.
     static let attempts = 10
     static let shownMatches = 12
