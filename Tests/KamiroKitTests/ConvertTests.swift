@@ -221,3 +221,17 @@ private func tone(in folder: URL) throws -> URL {
     await #expect(throws: CancellationError.self) { try await Converter.convert(clip, to: .animatedGIF, cancel: cancel) }
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["clip.mov"])
 }
+
+/// More at once than there are processors: each used to hold a Swift thread, and none ever ended.
+@Test(.enabled(if: Conversion.avif.isAvailable)) func manyAVIFsAtOnceAllEnd() async throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "Kamiro-avif-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let count = ProcessInfo.processInfo.activeProcessorCount * 2
+    let sources = try (0..<count).map { try photo("\($0).jpg", in: folder) }
+    let made = try await withThrowingTaskGroup(of: URL.self) { group in
+        for source in sources { group.addTask { try await Converter.convert(source, to: .avif) } }
+        return try await group.reduce(into: Set<URL>()) { $0.insert($1) }
+    }
+    #expect(made.count == count)
+}

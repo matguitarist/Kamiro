@@ -307,14 +307,26 @@ public enum Converter {
             try await export(source, preset: AVAssetExportPresetAppleM4A, as: .m4a, to: out, cancel: cancel)
         case .animatedGIF: try await gif(fromVideo: source, to: out, cancel: cancel)
         case .smaller:
-            if Media.kind(of: source) == .pdf { try smallerPDF(source, to: out) } else { try smallerImage(source, to: out) }
+            try await onPictureQueue {
+                if Media.kind(of: source) == .pdf { try smallerPDF(source, to: out) } else { try smallerImage(source, to: out) }
+            }
         default:
             guard let type = conversion.imageType else { throw Failure.failed("Can't convert to \(conversion.rawValue).") }
-            try image(source, to: type, out: out)
+            try await onPictureQueue { try image(source, to: type, out: out) }
         }
     }
 
     // MARK: Images
+
+    private static let pictures = DispatchQueue(label: "Kamiro.pictures", qos: .userInitiated)
+
+    /// Writes pictures one at a time, off Swift's own threads. ImageIO's AVIF encoder waits for threads of
+    /// its own: with every Swift thread waiting in it, it gets none and never ends.
+    private static func onPictureQueue(_ work: @escaping @Sendable () throws -> Void) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
+            pictures.async { done.resume(with: Result { try work() }) }
+        }
+    }
 
     /// The first picture, turned the way it's shown, no bigger than `maxPixels` on its longest side.
     static func picture(_ source: URL, maxPixels: Int? = nil) throws -> CGImage {
